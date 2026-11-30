@@ -2,7 +2,7 @@
 
 A personal landscape design portfolio built with HTML, CSS, and JavaScript.
 
-[View the website](https://jessie-wang-landscape-preview.dyeddrum8.chatgpt.site/)
+[View the website](https://j3278wan.github.io/landscape-portfolio/) · [Previous link](https://jessie-wang-landscape-preview.dyeddrum8.chatgpt.site/)
 
 ## Run locally
 
