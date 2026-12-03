@@ -420,34 +420,6 @@
     {
       "path": "assets/jw-mark.svg",
       "description": "Original interlocking JW vector monogram. Website identity, not project artwork."
-    },
-    {
-      "path": "assets/jw-sculpture.svg",
-      "description": "Original static dimensional interpretation of the JW monogram for the home background. Not a project rendering."
-    }
-  ],
-  "personal_images": [
-    {
-      "path": "assets/about/jessie-polaroids.webp",
-      "title": "Jessie Wang — user-supplied Polaroid photo",
-      "width": 3024,
-      "height": 4032,
-      "source": {
-        "type": "uploaded_photo_format_conversion",
-        "file_id": "file_0000000054b481f5b9f20264b177993d",
-        "archive": "IMG_2376.HEIC.zip",
-        "original_file": "IMG_2376.HEIC",
-        "conversion": "HEIC decoded with its orientation, then encoded as lossless WebP. Decoded RGBA pixels verified identical to the source PNG."
-      },
-      "note": "The other face is covered by the user in the supplied photo. No generative edit, facial retouching, object removal, resizing or cropping was applied. Replaces the previously rejected generated personal image.",
-      "sha256": "31383e1c479ddc473a754e742ea93fc27d6bfca4a9f9f8b3a05db3bce7655c8a",
-      "metadata_cleanup": {
-        "removed": [
-          "EXIF",
-          "XMP"
-        ],
-        "pixel_verification": "Encoded VP8L image payload unchanged; decoded RGBA pixels identical. Removes embedded location/camera metadata without changing the photo."
-      }
     }
   ]
 }

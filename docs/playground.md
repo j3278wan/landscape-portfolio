@@ -8,7 +8,7 @@ on the left, a brown fence on the right, a plain lawn and a patio. It is not an
 original site photograph, completed project or to-scale plan. The PNG is a bundled
 asset; the website does not generate or analyze images at runtime.
 
-## Open the current preview
+## Run locally
 
 From the repository root:
 
@@ -16,23 +16,21 @@ From the repository root:
 python3 -m http.server 3000 --bind 127.0.0.1 --directory dist
 ```
 
-Open `http://localhost:3000/index.html` to see the white JESSIE WANG particle homepage, then
-follow **Playground**. For the editor alone, open
-`http://localhost:3000/playground.html`. Directly opening `dist/index.html` also
-works for the static pages and local finder Demo.
+Open `http://localhost:3000/index.html`, then follow **Playground**, or open
+`http://localhost:3000/playground.html` directly. Manual editing and the default
+finder Demo need no backend.
 
-For a review zip:
+### Optional offline ZIP
 
 ```sh
 python3 scripts/build_playground_preview.py
 ```
 
-Open **`index.html` inside the unzipped `build/portfolio-studio-preview.zip`**.
-Keep `index.html` and `playground.html` together. Both contain embedded assets,
-including the walkthrough; **Back to portfolio** stays within this local preview.
-Project, About and Contact links deliberately open the existing published site,
-which does not yet show these changes. A synthetic `sample-backyard.png` is
-included for trying the local photo picker. No page is published by this command.
+Unzip `build/portfolio-studio-preview.zip` and keep `index.html`, `about.html`,
+`contact.html` and `playground.html` together. These four pages embed their assets
+and link to each other locally; project links open the published website.
+The ZIP also includes an AI-generated `sample-backyard.png` and license notices.
+It is a local snapshot; building it does not publish or change the live website.
 
 ## Try the finished example
 
@@ -148,12 +146,11 @@ Chromium, `ffmpeg` and `ffprobe`. It writes
 `dist/assets/playground/walkthrough.mp4` and `walkthrough-poster.jpg`.
 `CHROMIUM_PATH`, `PLAYGROUND_DEMO_PORT` and `PLAYGROUND_DEMO_OUTPUT` customize the
 browser path, local recording-server port and temporary recording directory.
-Run the guide through once after recording, then rebuild the review zip.
+Run the guide through once after recording. Rebuild the optional ZIP if needed.
 
 The background is `dist/assets/playground/example-backyard.png` (1448 × 1086).
 Replacing it requires updating its dimensions and description in the Playground
-markup and re-recording the guide. The former SVG background and its drawing
-generator are obsolete. See [the example and particle attribution](example-backyard.md).
+markup and re-recording the guide. See [the example and particle attribution](example-backyard.md).
 
 ## The catalog and finder
 
@@ -200,55 +197,41 @@ see [AI configuration and boundaries](ai-recommendations.md).
 | `dist/playground/recommendation-*`, `recommender.js` | Validated text-based plant suggestions |
 | `server/` | Optional local text-only model adapter |
 
-The current page still uses `garden.css` for shared base styles, but no longer
-loads `garden.js` or the old overhead canvas. Internally, the mode key `sample`
-means **Example backyard**; both modes route through `photo-editor.js`.
+`garden.css` supplies shared base styles. Internally, the mode key `sample`
+means **Example backyard**; both modes use `photo-editor.js`.
 
 To add a plant, create a suitable transparent SVG or image and a catalog entry
 with a unique `id`, `commonName`, `botanicalName`, `asset` and `defaultWidth`. Paths are relative to `playground.html`.
 Document naming/artwork provenance and keep unsupported care tags absent. Consult
 [the catalog guide](plant-catalog.md) before adding verified recommendation fields.
 
-## Verification and publishing boundary
+## Checks and deployment
 
-Final verification passed:
-
-- **22 browser regression groups**, including Surprise me at 1440/390/320 px,
-  exact preset coordinates, repeat-click behavior, one-step Undo, personal-photo
-  isolation, manual beds, guide controls and mocked text-only recommendations.
-- **18 homepage viewports**, including short windows and widths from 320 to
-  1440 px: no overflow, obscured links or JavaScript errors. Local hover remained
-  local, and reduced-motion mode remained static.
-- **4 preview-builder tests**. Source checks covered **8 HTML pages / 168
-  references / 33 images**; public-build checks covered **7 / 160 / 32**.
-- The extracted zip at **1440/1000/390 px**: preset matched an independently
-  recorded fixture, repeated clicks preserved one-step Undo, personal photos
-  stayed separate, embedded assets decoded, video playback/seek/close reset
-  worked, and Home ↔ Playground navigation stayed local. No JavaScript errors or
-  external requests were observed. The package was served over local HTTP.
-
-Real phones, Safari, a live AI provider and direct `file://` loading remain
-unverified. Touch and provider tests used emulation and mocked responses.
-
-The regression checks cover example/personal-photo separation, the fixed preset
-and its single-step undo, repeated application, manual beds, image proportions,
-edge placement, guide controls, Demo finder, text-only adapter requests and
-navigation. Fixtures are synthetic or generated; no client photographs are used.
+Run from the repository root:
 
 ```sh
 node --test tests/recommendation-core.test.cjs tests/recommendation-server.test.cjs
 node scripts/test_playground.cjs
 python3 scripts/check_links.py
 python3 scripts/test_build_preview.py
+python3 scripts/build_public.py
 ```
 
-The browser script needs Playwright and Chromium; its header lists path, port and
-output options. Browser/touch emulation and mocked provider responses do not
-verify physical phones, Safari or a real AI provider. A package tested over local
-HTTP is not a `file://` test; simulated page restoration is not proof of actual
-back/forward-cache admission.
+The browser regression covers separate example/personal-photo layouts, the fixed
+preset, undo, manual beds, image proportions, edge placement, guide controls,
+Demo finder, text-only adapter requests and navigation. Fixtures are synthetic or
+generated; no client photographs are used. Preview-builder tests check embedded
+assets, routes and SVG structure.
 
-This work remains on `feature/playground-studio-recommendations`. GitHub Pages
-publishes `main`; the branch is for review and has not been merged or deployed.
-The review zip is local. The optional Node adapter is not included in static
-hosting, and no paid model service is enabled.
+Browser tests require Playwright and Chromium. Set `CHROMIUM_PATH`,
+`PLAYGROUND_TEST_PORT` and `PLAYGROUND_TEST_OUTPUT` as needed; the script header
+lists their defaults. Touch and provider tests use emulation and mocked responses.
+They do not verify physical phones, Safari or a real AI provider. Preview packages
+were tested over local HTTP, not `file://`; simulated page restoration does not
+prove actual back/forward-cache admission.
+
+GitHub Pages publishes `main` through `.github/workflows/pages.yml`. The workflow
+builds `out/` from `dist/` and checks its local links before deployment. The live
+site is [j3278wan.github.io/landscape-portfolio](https://j3278wan.github.io/landscape-portfolio/).
+The optional Node adapter is not included in static hosting, and no paid model
+service is enabled.

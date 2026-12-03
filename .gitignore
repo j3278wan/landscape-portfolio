@@ -11,7 +11,7 @@ node_modules/
 .idea/
 *.log
 
-# Rebuild these with scripts/package_site.py; keep original site assets in Git.
+# Local build and preview outputs; keep original site assets in Git.
 /build/
 /out/
 /dist/downloads/
