@@ -1,0 +1,56 @@
+/* Contact-only presentation; the other profile pages retain their own layout. */
+.contact-main { padding-block:64px; }
+.contact-intro { width:100%; }
+.contact-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:36px; margin-bottom:38px; }
+.contact-eyebrow { margin:0 0 18px; color:var(--muted); font-size:14px; font-weight:500; letter-spacing:.18em; text-transform:uppercase; }
+.contact-page .profile-heading h1 { font-size:clamp(54px,6vw,82px); }
+.contact-heading .profile-contact-note { max-width:270px; margin:0 0 7px; font-size:16px; line-height:1.7; }
+.contact-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+.contact-card { display:flex; flex-direction:column; align-items:flex-start; min-width:0; min-height:280px; padding:28px; border:1px solid var(--border); border-radius:18px; background:#102c20; color:var(--ink); text-decoration:none; transition:background-color .2s,border-color .2s,transform .2s; }
+.contact-card-email { background:#18382a; }
+.contact-icon { display:grid; place-items:center; flex-shrink:0; width:58px; height:58px; margin-bottom:30px; border:1px solid #48614b; border-radius:50%; background:#213f2f; color:var(--accent); }
+.contact-card-email .contact-icon { background:var(--accent); border-color:var(--accent); color:var(--background); }
+.contact-card svg,.contact-phone svg { flex-shrink:0; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.contact-card-copy { display:flex; flex-direction:column; gap:7px; min-width:0; width:100%; }
+.contact-method { color:var(--muted); font-size:14px; letter-spacing:.11em; text-transform:uppercase; }
+.contact-card-value { font-size:clamp(18px,1.65vw,23px); line-height:1.45; letter-spacing:-.02em; overflow-wrap:anywhere; }
+.contact-card-action { display:flex; align-items:center; justify-content:space-between; gap:14px; width:100%; margin-top:auto; padding-top:32px; color:var(--muted); font-size:14px; }
+.contact-card .contact-arrow { color:var(--accent); transition:transform .2s; }
+.contact-card:hover { transform:translateY(-4px); background:#1c3e2c; border-color:#789573; }
+.contact-card:hover .contact-arrow,.contact-phone:hover .contact-arrow { transform:translate(3px,-3px); }
+.contact-card:focus-visible,.contact-phone:focus-visible { outline:2px solid var(--accent); outline-offset:5px; }
+.contact-phone { display:flex; align-items:center; gap:20px; width:fit-content; min-height:52px; margin-top:23px; padding:10px 0; color:var(--muted); text-decoration:none; font-size:14px; }
+.contact-phone-label { display:inline-flex; align-items:center; gap:10px; }
+.contact-phone-value { color:var(--ink); }
+.contact-phone .contact-arrow { width:15px; height:15px; transition:transform .2s; }
+@media(max-width:1000px) {
+  .contact-main { padding-block:52px; }
+  .contact-cards { gap:12px; }
+  .contact-card { padding:22px; min-height:272px; }
+  .contact-card-value { font-size:18px; }
+}
+@media(max-width:720px) {
+  .contact-main { padding-block:40px; }
+  .contact-heading { display:block; margin-bottom:28px; }
+  .contact-eyebrow { margin-bottom:12px; font-size:14px; }
+  .contact-heading .profile-contact-note { max-width:290px; margin:18px 0 0; font-size:16px; }
+  .contact-cards { grid-template-columns:1fr; gap:12px; }
+  .contact-card { display:grid; grid-template-columns:48px minmax(0,1fr); column-gap:18px; row-gap:17px; min-height:0; padding:23px; border-radius:15px; }
+  .contact-icon { width:48px; height:48px; margin:0; grid-row:1; align-self:center; }
+  .contact-icon svg { width:25px; height:25px; }
+  .contact-card-copy { gap:5px; align-self:center; }
+  .contact-card-value { font-size:18px; }
+  .contact-card-action { grid-column:2; margin:0; padding:0; font-size:14px; }
+  .contact-card .contact-arrow { width:19px; height:19px; }
+  .contact-phone { flex-wrap:wrap; column-gap:15px; row-gap:3px; margin-top:21px; font-size:14px; }
+}
+@media(max-width:370px) {
+  .contact-card { padding:20px 16px; column-gap:13px; grid-template-columns:42px minmax(0,1fr); }
+  .contact-icon { width:42px; height:42px; }
+  .contact-card-value { font-size:16px; }
+  .contact-phone { column-gap:12px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .contact-card,.contact-card .contact-arrow,.contact-phone .contact-arrow { transition:none; }
+  .contact-card:hover,.contact-card:hover .contact-arrow,.contact-phone:hover .contact-arrow { transform:none; }
+}

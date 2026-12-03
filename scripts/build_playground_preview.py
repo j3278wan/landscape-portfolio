@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package an offline Home + About + Playground review without publishing.
+"""Package an offline Home + About + Contact + Playground review without publishing.
 Run: python3 scripts/build_playground_preview.py
 Images, styles and scripts are embedded. Other portfolio links open the live site.
 """
@@ -10,7 +10,7 @@ import zipfile
 import build_preview as preview
 
 LIVE = 'https://j3278wan.github.io/landscape-portfolio/'
-REVIEW_PAGES = ('index.html', 'about.html', 'playground.html')
+REVIEW_PAGES = ('index.html', 'about.html', 'contact.html', 'playground.html')
 
 class ReviewPage(preview.InlinePage):
     def handle_starttag(self, tag, attrs, self_closing=False):
@@ -53,20 +53,21 @@ def main():
         bundle.write(preview.DIST / 'assets/playground/example-backyard.png', 'sample-backyard.png')
         bundle.write(preview.DIST / 'assets/REACT-BITS-LICENSE.txt', 'REACT-BITS-LICENSE.txt')
         bundle.write(preview.DIST / 'vendor/THREE-LICENSE.txt', 'THREE-LICENSE.txt')
-        bundle.writestr('START-HERE.txt', '''Unpublished Home + About + Planting Playground preview
+        bundle.writestr('START-HERE.txt', '''Unpublished Home + About + Contact + Planting Playground preview
 
 1. Unzip this folder and open index.html. This is the NEW homepage preview.
 2. Move over the white JESSIE WANG particles for a stronger local enlargement effect. The name stays alongside the main content when the window narrows.
 3. Open About. Drag the graduation photo card, tap it to flip, or use the reset button to return it to its starting position. If 3D is unavailable, the ordinary portrait remains visible.
-4. Practice in Example backyard, or select Use my backyard photo.
-5. sample-backyard.png is an AI-generated example based on a supplied reference, not a client project photograph.
-6. Watch 50s guide opens the real interface recording, with playback controls.
-7. Surprise me applies the finished design to Example backyard. Edit the plants or use Undo to restore your previous example layout. Your own photo is kept separately.
-8. Plant finder defaults to a labelled local demo, not a live AI model.
+4. Open Contact for email, phone, LinkedIn and GitHub links. These links open the relevant app or external website.
+5. Practice in Example backyard, or select Use my backyard photo.
+6. sample-backyard.png is an AI-generated example based on a supplied reference, not a client project photograph.
+7. Watch 50s guide opens the real interface recording, with playback controls.
+8. Surprise me applies the finished design to Example backyard. Edit the plants or use Undo to restore your previous example layout. Your own photo is kept separately.
+9. Plant finder defaults to a labelled local demo, not a live AI model.
 
-Keep index.html, about.html and playground.html together. Home, About and
-Playground links stay in this preview. Back to portfolio returns to its homepage.
-Project and Contact links open the existing live portfolio.
+Keep index.html, about.html, contact.html and playground.html together.
+Home, About, Contact and Playground links stay in this preview.
+Back to portfolio returns to its homepage. Project links open the existing live portfolio.
 The live website does not include these unpublished changes yet.
 Photos you select in Playground stay in your browser. Refreshing clears the session.
 React Bits and Three.js license notices are included in this folder.

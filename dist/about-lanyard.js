@@ -33,7 +33,7 @@
       damping: 0.62,
       elasticity: 0.35,
       breeze: 0,
-      intro: false,
+      intro: true,
       interactive: true,
       onReady: () => {
         figure.classList.add('is-ready');

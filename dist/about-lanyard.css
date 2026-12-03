@@ -4,7 +4,7 @@
 .about-lanyard .lanyard-stage { position:relative; width:100%; }
 .about-lanyard #portrait-back[hidden] { display:none; }
 .about-lanyard .portrait-fallback { width:min(100%,330px); height:auto; }
-.about-lanyard.is-enhancing .lanyard-stage { height:clamp(370px,calc(100svh - 400px),520px); overflow:hidden; }
+.about-lanyard.is-enhancing .lanyard-stage { height:clamp(481px,calc(130svh - 520px),676px); overflow:hidden; }
 .about-lanyard.is-enhancing .portrait-fallback {
   position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
   max-width:85%; max-height:90%; object-fit:contain; border:0;
@@ -22,7 +22,7 @@
 @media(max-width:720px) {
   .about-page .profile-intro { padding-block:36px; gap:32px; }
   .about-lanyard { margin-top:8px; }
-  .about-lanyard.is-enhancing .lanyard-stage { height:clamp(370px,55svh,490px); }
+  .about-lanyard.is-enhancing .lanyard-stage { height:clamp(481px,71.5svh,637px); }
 }
 @media(max-width:360px) {
   .portrait-caption { gap:6px; font-size:11px; }

@@ -35,7 +35,7 @@ const card = window.PortfolioLanyard.mount(stage, {
   cardColor: '#eef0df',
   finish: 'matte',
   breeze: 0,
-  intro: false,
+  intro: true,
   onReady: () => showInteractivePortrait(),
   onError: () => showOriginalPortrait()
 });
@@ -64,8 +64,11 @@ instance first.
 
 ## Behavior and limits
 
-- The original portrait PNG is never modified. `contain` draws its entire
-  aspect ratio inside a safe area below the card's slot and rounded edges.
+- The original portrait PNG is never modified. `contain` keeps its full aspect
+  ratio inside a safe area below the card's slot, with rounded corners on the
+  photograph itself. High-quality canvas sampling is enabled. The front uses
+  an unlit, non-tone-mapped material, avoiding grain and lighting changes to the
+  photograph; the back, card edges, metal and strap keep their 3D materials.
 - Ordinary pointer drags use the supplied swing physics; a short tap flips the
   card. Escape, pointer cancellation and lost capture release the drag safely.
 - A transparent hit target follows the projected card polygon. Only that area
@@ -73,10 +76,15 @@ instance first.
 - Reduced-motion mode removes automatic motion and inertia. Dragging follows
   the pointer directly; release returns to the hanging pose immediately. Flip
   and Reset also update immediately. Preference changes are handled live.
+- With `intro: true`, the supplied drop-in starts after the front image has
+  loaded, rather than playing invisibly during image decoding. It is skipped
+  for reduced motion. `breeze: 0` allows the entrance swing to settle.
 - Offscreen and hidden-document instances stop animation. Explicit pause/resume
   supports back/forward cache restoration. `destroy()` removes listeners,
   observers, meshes, textures, canvas and the GPU context.
-- Device-pixel ratio defaults to 1.75 and never exceeds 2. Images are loaded
+- Device-pixel ratio defaults to 2 and never exceeds 2. This uses the full
+  drawing resolution of a 2× screen; the source portrait's native resolution
+  remains the limit on image detail. Images are loaded
   locally through the supplied URLs; there are no runtime module imports,
   analytics or external service calls.
 

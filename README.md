@@ -27,14 +27,16 @@ python3 scripts/build_playground_preview.py
 ```
 
 Unzip **`build/portfolio-studio-preview.zip`** and open **`index.html`**. Keep it
-beside `about.html` and `playground.html`. All three pages embed their required
-assets, including the portrait and guide video. Home, About and Playground links
+beside `about.html`, `contact.html` and `playground.html`. All four pages embed their required
+assets, including the portrait and guide video. Home, About, Contact and Playground links
 stay in this local preview; **Back to portfolio** returns to its homepage.
-Project and Contact links open the existing published portfolio. The zip also
+Project links open the existing published portfolio. The zip also
 includes a generated example-yard photo and attribution. Building it does not deploy.
 On About, drag the graduation card, tap to flip it, or use Reset. The ordinary
 portrait remains available if 3D cannot start. The package includes the React Bits
 and Three.js license notices; the card runtime is bundled locally.
+Contact is a custom HTML/CSS interpretation of the Contact3 reference; it does
+not install the official Pro registry component.
 
 ## What changed
 
@@ -91,6 +93,7 @@ for deliberate local opt-in; GitHub Pages cannot run that Node adapter.
 | --- | --- |
 | `dist/index.html`, `dist/home.css`, `dist/home.js` | Homepage copy, layout, Playground entrance and white JESSIE WANG particles |
 | `dist/about.html`, `dist/about-lanyard.css`, `dist/about-lanyard.js` | Biography, graduation-card presentation, controls and flat-photo fallback |
+| `dist/contact.html`, `dist/contact.css` | Contact page and its layout, including email, phone, LinkedIn and GitHub |
 | `dist/vendor/lanyard.js`, `dist/vendor/THREE-LICENSE.txt` | Bundled 3D runtime and its Three.js license |
 | `dist/playground.html` | Editor structure, mode buttons, library and video dialog |
 | `dist/playground/photo-editor.js`, `photo-editor.css` | Shared editor, independent sessions, local photos, placement and reversible example preset |
@@ -102,7 +105,7 @@ for deliberate local opt-in; GitHub Pages cannot run that Node adapter.
 | `dist/playground/recommendation-*.js`, `recommender.js`, `recommendation.css` | Finder configuration, validation, matching and UI |
 | `server/` | Optional text-only model adapter; not part of the static deployment |
 | `scripts/record_playground_demo.cjs` | Records the actual local UI and produces the guide video/poster |
-| `scripts/build_playground_preview.py` | Packages the unpublished Home + About + Playground review |
+| `scripts/build_playground_preview.py` | Packages the unpublished Home + About + Contact + Playground review |
 | `scripts/test_playground.cjs`, `tests/` | Browser regression, Node tests and synthetic photo fixtures |
 
 The old `dist/garden.js` overhead-scene code is not loaded by the current
@@ -110,18 +113,23 @@ Playground. The shared editor now owns both visible modes.
 
 ## Check and edit
 
-Final checks passed: **22 browser regression groups**, **18 homepage viewports**
+The preceding Playground review passed **22 browser regression groups**, **18 homepage viewports**
 and **4 preview-builder tests**. The extracted review package passed at
 1440/1000/390 px over local HTTP, including the exact 18-plant/two-bed preset,
 single-step Undo, photo isolation and 50-second guide. Real phones, Safari, a live
 AI provider and `file://` were not verified. See [verification details](docs/playground.md#verification-and-publishing-boundary).
 
-The About card was checked in desktop Chromium and emulated touch viewports
-at 1440/900/390/320 px, including dragging, flipping, reset, reduced motion and
-the no-WebGL fallback. The extracted package also passed drag/flip/reset and
-Home → About → Playground navigation over local HTTP with SwiftShader WebGL2,
-no external requests, and the exact original portrait bytes. These checks do not
-verify Safari, a physical phone, or opening the package with `file://`.
+For the current About/Contact revision, Chromium checks verified the card's
+30% scale increase at 1440/390/320 px, DPR 2 rendering, the entry animation and
+reduced-motion behavior. Source interaction checks also passed mouse/touch drag,
+tap and keyboard flip/reset, outside-card scrolling and the no-WebGL fallback.
+Contact passed desktop and emulated mobile layouts
+at 1440/900/390/320 px. Source and extracted-package checks passed
+Home → About → Contact → Playground → Home navigation, real 3D readiness,
+flip/reset, image loading and the exact email/phone/LinkedIn/GitHub links.
+The package preserves the original portrait bytes and made no external requests.
+Tests used loopback HTTP and SwiftShader WebGL2; Safari, physical phones and
+opening the package with `file://` were not verified.
 
 Run checks from the repository root:
 

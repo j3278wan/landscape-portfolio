@@ -422,14 +422,27 @@ const buildWeaveTexture = () => {
   return texture;
 };
 
-const drawFitted = (ctx, image, width, height, fit) => {
+const drawFitted = (ctx, image, width, height, fit, roundPhoto = false) => {
   const scale = (fit === 'contain' ? Math.min : Math.max)(width / image.width, height / image.height);
   const w = image.width * scale;
   const h = image.height * scale;
-  ctx.drawImage(image, (width - w) / 2, (height - h) / 2, w, h);
+  const x = (width - w) / 2;
+  const y = (height - h) / 2;
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  if (roundPhoto) {
+    // Round the photograph itself, independently of the outer card silhouette.
+    ctx.beginPath();
+    traceRoundedRect(ctx, x, y, w, h, Math.min(w, h) * .04);
+    ctx.closePath();
+    ctx.clip();
+  }
+  ctx.drawImage(image, x, y, w, h);
+  ctx.restore();
 };
 
-const paintFace = (canvas, image, color, fit) => {
+const paintFace = (canvas, image, color, fit, roundPhoto = false) => {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   ctx.fillStyle = toCss(color);
@@ -442,7 +455,7 @@ const paintFace = (canvas, image, color, fit) => {
     const insetBottom = fit === 'contain' ? canvas.height * .025 : 0;
     ctx.save();
     ctx.translate(insetX, insetTop);
-    drawFitted(ctx, image, canvas.width - insetX * 2, canvas.height - insetTop - insetBottom, fit);
+    drawFitted(ctx, image, canvas.width - insetX * 2, canvas.height - insetTop - insetBottom, fit, roundPhoto);
     ctx.restore();
   }
 };
@@ -722,7 +735,7 @@ const DEFAULTS = Object.freeze({
   finish: 'matte', cornerRadius: .1, size: .65, anchor: 'center',
   strapLength: .13, strapColor: '#cbd6b5', strapWidth: .65, metal: 'silver',
   gravity: 1, damping: .72, elasticity: .35, breeze: 0,
-  interactive: true, intro: false, maxDpr: 1.75
+  interactive: true, intro: false, maxDpr: 2
 });
 
 function createLanyard(container, settings, notify, emergencyCleanup) {
@@ -791,17 +804,15 @@ function createLanyard(container, settings, notify, emergencyCleanup) {
       .replace('#include <opaque_fragment>', `${FOIL_FRAGMENT_BODY}\n#include <opaque_fragment>`);
   };
 
-  const frontMaterial = new THREE.MeshPhysicalMaterial({
-    map: frontTexture,
-    normalMap: grain,
-    normalScale: new THREE.Vector2(0.06, 0.06)
-  });
+  // Treat the photograph as printed colour, not a grainy reflective surface.
+  // Geometry, perspective and swing remain fully 3D; only the photo's lighting
+  // response is removed so its colour/contrast match the original image.
+  const frontMaterial = new THREE.MeshBasicMaterial({ map: frontTexture, toneMapped: false });
   const backMaterial = new THREE.MeshPhysicalMaterial({
     map: backTexture,
     normalMap: grain,
     normalScale: new THREE.Vector2(0.06, 0.06)
   });
-  frontMaterial.onBeforeCompile = injectFoil;
   backMaterial.onBeforeCompile = injectFoil;
   const edgeMaterial = new THREE.MeshPhysicalMaterial();
   const metalMaterial = new THREE.MeshStandardMaterial({ metalness: 1 });
@@ -863,7 +874,7 @@ function createLanyard(container, settings, notify, emergencyCleanup) {
   let captureTarget = null;
   const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   let reducedMotion = motionQuery?.matches ?? false;
-  const canAnimate = () => alive && visible && !manualPaused && !document.hidden;
+  const canAnimate = () => alive && texturesReady && visible && !manualPaused && !document.hidden;
   const getState = () => ({
     ready, dragging: !!sim.grab, flipped: Math.abs(sim.turn) > .5,
     side: Math.abs(sim.turn) > .5 ? 'back' : 'front',
@@ -892,7 +903,7 @@ function createLanyard(container, settings, notify, emergencyCleanup) {
       frontTexture.dispose();
       backTexture.dispose();
     }
-    paintFace(frontCanvas, images.front, color, s.imageFit);
+    paintFace(frontCanvas, images.front, color, s.imageFit, true);
     paintFace(backCanvas, images.back || images.front, color, s.imageFit);
     frontTexture.needsUpdate = true;
     backTexture.needsUpdate = true;
@@ -912,7 +923,9 @@ function createLanyard(container, settings, notify, emergencyCleanup) {
     const s = settings;
     const aspect = view.width / view.height;
     let viewHeight = layout.height / clamp(s.size, 0.15, 0.9);
-    const minimumWidth = layout.width / 0.72;
+    // The larger About card may occupy up to 93.6% of a narrow stage, up from
+    // 72%. This preserves the requested 1.3× size on phones without cropping.
+    const minimumWidth = layout.width / 0.936;
     if (viewHeight * aspect < minimumWidth) viewHeight = minimumWidth / aspect;
     const viewWidth = viewHeight * aspect;
     camera.aspect = aspect;
@@ -979,6 +992,9 @@ function createLanyard(container, settings, notify, emergencyCleanup) {
         repaintStrap();
         texturesReady = true;
         render();
+        // Start the supplied drop-in only once the portrait can actually be
+        // seen. Image decoding must not consume its entrance animation.
+        start();
       }).catch(error => fail('image', error));
     }
     const faceKey = `${layoutKey}|${s.cardColor}|${s.imageFit}`;
@@ -987,7 +1003,7 @@ function createLanyard(container, settings, notify, emergencyCleanup) {
 
     const finish = FINISHES[s.finish] || FINISHES.glossy;
     const card = parseColor(s.cardColor, [1, 1, 1]);
-    [frontMaterial, backMaterial].forEach(material => {
+    [backMaterial].forEach(material => {
       material.roughness = finish.roughness;
       material.metalness = finish.metalness;
       material.clearcoat = finish.clearcoat;
