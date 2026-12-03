@@ -27,10 +27,11 @@ python3 scripts/build_playground_preview.py
 ```
 
 Unzip **`build/portfolio-studio-preview.zip`** and open **`index.html`**. Keep it
-beside `playground.html`. Both pages embed their required assets, including the
-guide video. **Back to portfolio** returns to this local preview homepage;
-project, About and Contact links open the existing published portfolio. The zip
-also includes a synthetic test photo and attribution. Building it does not deploy.
+beside `about.html` and `playground.html`. All three pages embed their required
+assets, including the portrait and guide video. Home, About and Playground links
+stay in this local preview; **Back to portfolio** returns to its homepage.
+Project and Contact links open the existing published portfolio. The zip also
+includes a generated example-yard photo and attribution. Building it does not deploy.
 
 ## What changed
 
@@ -96,7 +97,7 @@ for deliberate local opt-in; GitHub Pages cannot run that Node adapter.
 | `dist/playground/recommendation-*.js`, `recommender.js`, `recommendation.css` | Finder configuration, validation, matching and UI |
 | `server/` | Optional text-only model adapter; not part of the static deployment |
 | `scripts/record_playground_demo.cjs` | Records the actual local UI and produces the guide video/poster |
-| `scripts/build_playground_preview.py` | Packages the unpublished Home + Playground review |
+| `scripts/build_playground_preview.py` | Packages the unpublished Home + About + Playground review |
 | `scripts/test_playground.cjs`, `tests/` | Browser regression, Node tests and synthetic photo fixtures |
 
 The old `dist/garden.js` overhead-scene code is not loaded by the current
