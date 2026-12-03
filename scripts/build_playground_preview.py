@@ -56,8 +56,8 @@ def main():
         bundle.writestr('START-HERE.txt', '''Unpublished Home + About + Contact + Planting Playground preview
 
 1. Unzip this folder and open index.html. This is the NEW homepage preview.
-2. Move over the white JESSIE WANG particles for a stronger local enlargement effect. The name stays alongside the main content when the window narrows.
-3. Open About. Drag the graduation photo card, tap it to flip, or use the reset button to return it to its starting position. If 3D is unavailable, the ordinary portrait remains visible.
+2. A few white particles drift along the JESSIE WANG letter edges. Move over the name for local movement and a gentle spring return. Reduced-motion mode keeps it still.
+3. Open About. Drag the graduation photo card beyond its original column, tap it to flip, or use Reset to return it to its starting position. If 3D is unavailable, the ordinary portrait remains visible.
 4. Open Contact for email, phone, LinkedIn and GitHub links. These links open the relevant app or external website.
 5. Practice in Example backyard, or select Use my backyard photo.
 6. sample-backyard.png is an AI-generated example based on a supplied reference, not a client project photograph.

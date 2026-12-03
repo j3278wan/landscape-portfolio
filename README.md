@@ -32,7 +32,8 @@ assets, including the portrait and guide video. Home, About, Contact and Playgro
 stay in this local preview; **Back to portfolio** returns to its homepage.
 Project links open the existing published portfolio. The zip also
 includes a generated example-yard photo and attribution. Building it does not deploy.
-On About, drag the graduation card, tap to flip it, or use Reset. The ordinary
+On About, drag the graduation card beyond its original column, tap to flip it,
+or use Reset. The ordinary
 portrait remains available if 3D cannot start. The package includes the React Bits
 and Three.js license notices; the card runtime is bundled locally.
 Contact is a custom HTML/CSS interpretation of the Contact3 reference; it does
@@ -41,9 +42,13 @@ not install the official Pro registry component.
 ## What changed
 
 - The homepage has **white JESSIE WANG particles**, fitted to the available column
-  on narrow screens and settled on entry. Hover has a stronger local enlarge/repel
-  effect; distant letters stay fixed and clicking does not scatter the name.
+  on narrow screens and settled on entry. Small white flecks drift along the
+  letter edges while the name stays fixed; reduced-motion mode stays still.
+  Hover has a local enlarge/repel effect with a gentle spring return, and
+  clicking does not scatter the name.
   The supplied React Bits effect runs as plain JavaScript, without React.
+  The spring return is a custom interpretation of the Text Scatter reference;
+  the official paid component is not installed.
 - **Example backyard** is a photorealistic, AI-generated empty-yard image based
   on the supplied reference. It is a fixed mockup background, not a project
   photograph or a runtime AI feature. It shares the personal-photo editor, with
@@ -119,7 +124,7 @@ and **4 preview-builder tests**. The extracted review package passed at
 single-step Undo, photo isolation and 50-second guide. Real phones, Safari, a live
 AI provider and `file://` were not verified. See [verification details](docs/playground.md#verification-and-publishing-boundary).
 
-For the current About/Contact revision, Chromium checks verified the card's
+For the preceding About/Contact revision, Chromium checks verified the card's
 30% scale increase at 1440/390/320 px, DPR 2 rendering, the entry animation and
 reduced-motion behavior. Source interaction checks also passed mouse/touch drag,
 tap and keyboard flip/reset, outside-card scrolling and the no-WebGL fallback.
@@ -130,6 +135,13 @@ flip/reset, image loading and the exact email/phone/LinkedIn/GitHub links.
 The package preserves the original portrait bytes and made no external requests.
 Tests used loopback HTTP and SwiftShader WebGL2; Safari, physical phones and
 opening the package with `file://` were not verified.
+
+The current free-drag update passed viewport-edge mouse/touch checks at
+1440/390/320 px, including release, resizing and offscreen pause/resume.
+Homepage checks verified edge flecks, local spring overshoot and settling,
+fixed distant dots and reduced-motion stillness. Its extracted four-page package
+passed cross-column dragging, flip/reset, navigation, exact portrait bytes and
+contact links, with no missing assets or unexpected external requests.
 
 Run checks from the repository root:
 

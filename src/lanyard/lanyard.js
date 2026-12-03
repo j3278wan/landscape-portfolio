@@ -748,20 +748,26 @@ function createLanyard(container, settings, notify, emergencyCleanup) {
   const canvas = renderer.domElement;
   canvas.className = 'lanyard-canvas';
   canvas.setAttribute('aria-hidden', 'true');
-  canvas.style.visibility = 'hidden';
-  container.appendChild(canvas);
+  Object.assign(canvas.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', pointerEvents: 'none' });
+  // A WebGL canvas cannot paint outside its own framebuffer. Render into a
+  // viewport-sized portal instead, while the stage still owns its layout.
+  const portal = document.createElement('div');
+  portal.className = 'lanyard-portal';
+  portal.setAttribute('aria-hidden', 'true');
+  Object.assign(portal.style, { position: 'fixed', inset: '0', pointerEvents: 'none', visibility: 'hidden', zIndex: '15' });
+  portal.appendChild(canvas);
+  document.body.appendChild(portal);
   // A clip-shaped touch target covers the card only. Its touch-action:none makes
   // vertical card drags reliable while the rest of the canvas still scrolls.
   const hitTarget = document.createElement('div');
   hitTarget.className = 'lanyard-hit-target';
   hitTarget.setAttribute('aria-hidden', 'true');
   Object.assign(hitTarget.style, { position: 'absolute', inset: '0', touchAction: 'none', pointerEvents: 'none' });
-  container.appendChild(hitTarget);
+  portal.appendChild(hitTarget);
   emergencyCleanup(() => {
     renderer.dispose();
     renderer.forceContextLoss();
-    canvas.remove();
-    hitTarget.remove();
+    portal.remove();
   });
 
   const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -854,6 +860,11 @@ function createLanyard(container, settings, notify, emergencyCleanup) {
   const tuck = new THREE.Vector3();
   const curve = new THREE.CatmullRomCurve3(controls, false, 'centripetal');
   const view = { width: 1, height: 1 };
+  const surface = { width: 1, height: 1, left: 0, top: 0 };
+  let cardBounds = null;
+  // Screen-edge collisions begin with a real drag, never with the entrance.
+  // Scrolling clears them so the card continues to travel with its stage.
+  let keepInViewport = false;
   let layout = cardLayout('portrait', 0.3);
   let applied = {};
   let strapScale = STRAP_WIDTH;
@@ -881,7 +892,9 @@ function createLanyard(container, settings, notify, emergencyCleanup) {
     paused: !canAnimate(), reducedMotion,
     position: { x: sim.body.position.x, y: sim.body.position.y, z: sim.body.position.z },
     quaternion: { x: sim.body.quaternion.x, y: sim.body.quaternion.y, z: sim.body.quaternion.z, w: sim.body.quaternion.w },
-    turn: sim.turn, destroyed: !alive
+    turn: sim.turn, destroyed: !alive,
+    cardBounds: cardBounds ? { ...cardBounds } : null,
+    surface: { width: surface.width, height: surface.height, stageLeft: surface.left, stageTop: surface.top }
   });
   const emitChange = reason => notify('change', { ...getState(), reason });
   const fail = (code, error) => {
@@ -927,6 +940,9 @@ function createLanyard(container, settings, notify, emergencyCleanup) {
     // 72%. This preserves the requested 1.3× size on phones without cropping.
     const minimumWidth = layout.width / 0.936;
     if (viewHeight * aspect < minimumWidth) viewHeight = minimumWidth / aspect;
+    // A short landscape viewport must still fit an upright card. This framing
+    // changes only on resize, not while dragging or following the pointer.
+    viewHeight = Math.max(viewHeight, (layout.height + .3) * view.height / Math.max(120, surface.height - 24));
     const viewWidth = viewHeight * aspect;
     camera.aspect = aspect;
     camera.position.set(0, 0, viewHeight / 2 / Math.tan((FOV * Math.PI) / 360));
@@ -944,6 +960,17 @@ function createLanyard(container, settings, notify, emergencyCleanup) {
     configureSimulation(sim, layout, anchorY - hangTop);
     sim.nodes[0].copy(sim.anchor);
     sim.previous[0].copy(sim.anchor);
+  };
+
+  const alignSurface = () => {
+    const rect = container.getBoundingClientRect();
+    surface.left = rect.left;
+    surface.top = rect.top;
+    // Keep the original stage projection, extending its frustum beyond all
+    // four edges. The card's resting size and position are exactly unchanged.
+    camera.setViewOffset(view.width, view.height, -rect.left, -rect.top, surface.width, surface.height);
+    visible = rect.bottom > 0 && rect.top < surface.height && rect.right > 0 && rect.left < surface.width;
+    portal.style.visibility = ready && visible && !document.hidden ? 'visible' : 'hidden';
   };
 
   const apply = () => {
@@ -964,7 +991,7 @@ function createLanyard(container, settings, notify, emergencyCleanup) {
       ring.position.set(0, layout.ringY, 0);
       applied.framingKey = '';
     }
-    const framingKey = `${layoutKey}|${s.size}|${s.anchor}|${s.strapLength}|${view.width}|${view.height}`;
+    const framingKey = `${layoutKey}|${s.size}|${s.anchor}|${s.strapLength}|${view.width}|${view.height}|${surface.height}`;
     if (framingKey !== applied.framingKey) {
       frameView();
       if (!placed) {
@@ -1110,8 +1137,80 @@ function createLanyard(container, settings, notify, emergencyCleanup) {
     clampGroup.position.copy(hang);
   };
 
+  const projectCard = (withHardware = false) => {
+    const points = [];
+    const top = withHardware ? Math.max(layout.height / 2, layout.ringY + RING_RADIUS + CLAMP_BODY + .03) : layout.height / 2;
+    for (const z of [-THICKNESS / 2 - BEVEL, THICKNESS / 2 + BEVEL]) {
+      for (const [x, y] of [[-layout.width / 2, top], [layout.width / 2, top], [layout.width / 2, -layout.height / 2], [-layout.width / 2, -layout.height / 2]]) {
+        const p = new THREE.Vector3(x, y, z).applyQuaternion(sim.body.quaternion).add(sim.body.position);
+        const depth = camera.position.z - p.z;
+        p.project(camera);
+        points.push({ x: (p.x + 1) * surface.width / 2, y: (1 - p.y) * surface.height / 2, depth });
+      }
+    }
+    const left = Math.min(...points.map(p => p.x)), right = Math.max(...points.map(p => p.x));
+    const topEdge = Math.min(...points.map(p => p.y)), bottom = Math.max(...points.map(p => p.y));
+    return { points, bounds: { x: left, y: topEdge, left, right, top: topEdge, bottom, width: right - left, height: bottom - topEdge } };
+  };
+
+  const containCard = () => {
+    if (!keepInViewport) return;
+    const body = sim.body;
+    const margin = 8;
+    // At a fixed depth, projected coordinates are linear in world x/y. Each
+    // corner therefore gives an exact interval of translations that keep it
+    // onscreen. Intersect those intervals instead of repeatedly nudging a
+    // pixel bounding box (which can oscillate when its depth varies).
+    const allowedTranslation = () => {
+      let minX = -Infinity, maxX = Infinity, minY = -Infinity, maxY = Infinity;
+      for (const point of projectCard(true).points) {
+        const scaleX = camera.projectionMatrix.elements[0] * surface.width / (2 * point.depth);
+        const scaleY = camera.projectionMatrix.elements[5] * surface.height / (2 * point.depth);
+        minX = Math.max(minX, (margin - point.x) / scaleX);
+        maxX = Math.min(maxX, (surface.width - margin - point.x) / scaleX);
+        minY = Math.max(minY, (point.y - surface.height + margin) / scaleY);
+        maxY = Math.min(maxY, (point.y - margin) / scaleY);
+      }
+      return { minX, maxX, minY, maxY, fits: minX <= maxX && minY <= maxY };
+    };
+    let allowed = allowedTranslation();
+    // A tall card rolling sideways can exceed a phone's whole screen. Limit
+    // only that excess pitch/roll; yaw (and therefore flipping) remains free.
+    if (!allowed.fits) {
+      const original = body.quaternion.clone();
+      const yaw = new THREE.Euler().setFromQuaternion(original, 'YXZ').y;
+      const upright = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+      body.quaternion.copy(upright);
+      // Off-centre grabs can rotate the card slightly toward the lens. Only
+      // if even upright cannot fit, move it back just enough to be recoverable.
+      for (let i = 0; i < 20 && !allowedTranslation().fits; i++) {
+        const step = (camera.position.z - body.position.z) * .025;
+        body.position.z -= step;
+        body.previous.z -= step;
+        body.velocity.z = 0;
+      }
+      let low = 0, high = 1;
+      for (let i = 0; i < 12; i++) {
+        const amount = (low + high) / 2;
+        body.quaternion.copy(original).slerp(upright, amount);
+        if (allowedTranslation().fits) high = amount; else low = amount;
+      }
+      body.quaternion.copy(original).slerp(upright, high);
+      body.previousQuaternion.copy(body.quaternion);
+      body.angular.x = body.angular.z = 0;
+      allowed = allowedTranslation();
+    }
+    const delta = new THREE.Vector3(clamp(0, allowed.minX, allowed.maxX), clamp(0, allowed.minY, allowed.maxY), 0);
+    body.position.add(delta);
+    body.previous.add(delta);
+    if (delta.x) body.velocity.x = 0;
+    if (delta.y) body.velocity.y = 0;
+    sim.nodes[JOINTS].copy(body.hang).applyQuaternion(body.quaternion).add(body.position);
+  };
+
   const render = () => {
     if (!alive) return;
+    containCard();
     cardGroup.position.copy(sim.body.position);
     cardGroup.quaternion.copy(sim.body.quaternion);
     updateBand();
@@ -1122,13 +1221,14 @@ function createLanyard(container, settings, notify, emergencyCleanup) {
       const corners = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([x, y]) => {
         const p = new THREE.Vector3(x * layout.width / 2, y * layout.height / 2, 0)
           .applyMatrix4(cardGroup.matrixWorld).project(camera);
-        return `${(p.x + 1) * view.width / 2}px ${(1 - p.y) * view.height / 2}px`;
+        return `${(p.x + 1) * surface.width / 2}px ${(1 - p.y) * surface.height / 2}px`;
       });
+      cardBounds = projectCard().bounds;
       hitTarget.style.clipPath = `polygon(${corners.join(',')})`;
       hitTarget.style.pointerEvents = texturesReady && settings.interactive && canAnimate() ? 'auto' : 'none';
       if (!ready && texturesReady) {
         ready = true;
-        canvas.style.visibility = 'visible';
+        portal.style.visibility = visible && !document.hidden ? 'visible' : 'hidden';
         notify('ready', getState());
         emitChange('ready');
       }
@@ -1246,7 +1346,9 @@ function createLanyard(container, settings, notify, emergencyCleanup) {
     sim.grab = {
       local: hit.point.clone().sub(sim.body.position).applyQuaternion(sim.body.quaternion.clone().invert()),
       rotation: sim.body.quaternion.clone(),
-      reach: hit.distance,
+      // Follow a screen-parallel plane, not a sphere around the camera. A long
+      // drag across the wider viewport must not pull the card toward the lens.
+      plane: new THREE.Plane(new THREE.Vector3(0, 0, 1), -hit.point.z),
       from: hit.point.clone(),
       target: hit.point.clone()
     };
@@ -1265,8 +1367,11 @@ function createLanyard(container, settings, notify, emergencyCleanup) {
     if (activePointer !== null && event.pointerId !== activePointer) return;
     toPointer(event);
     if (sim.grab) {
-      if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6) press = null;
-      raycaster.ray.at(sim.grab.reach, sim.grab.target);
+      if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6) {
+        press = null;
+        keepInViewport = true;
+      }
+      raycaster.ray.intersectPlane(sim.grab.plane, sim.grab.target);
       if (reducedMotion) {
         const offset = sim.grab.local.clone().applyQuaternion(sim.body.quaternion);
         sim.body.position.copy(sim.grab.target).sub(offset);
@@ -1325,6 +1430,7 @@ function createLanyard(container, settings, notify, emergencyCleanup) {
   const reset = () => {
     if (!alive) return false;
     releaseDrag(true);
+    keepInViewport = false;
     placeHanging(sim, layout, false);
     render(); start(); emitChange('reset');
     return true;
@@ -1345,22 +1451,36 @@ function createLanyard(container, settings, notify, emergencyCleanup) {
     if (!alive) return;
     view.width = Math.max(1, container.clientWidth);
     view.height = Math.max(1, container.clientHeight);
+    surface.width = Math.max(1, document.documentElement.clientWidth);
+    surface.height = Math.max(1, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, settings.maxDpr, 2));
-    renderer.setSize(view.width, view.height, false);
+    renderer.setSize(surface.width, surface.height, false);
     apply();
+    alignSurface();
     if (reducedMotion) settleImmediately(sim.turn);
-    else render();
+    else { render(); start(); }
   };
   const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
   resizeObserver?.observe(container);
-  if (!resizeObserver) window.addEventListener('resize', resize);
+  window.addEventListener('resize', resize);
+  const onScroll = () => {
+    if (!alive) return;
+    // A scroll moves the original anchor, not the card toward a screen edge.
+    keepInViewport = false;
+    alignSurface();
+    if (visible) { render(); start(); } else stop();
+  };
+  window.addEventListener('scroll', onScroll, { passive: true, capture: true });
   const intersectionObserver = typeof IntersectionObserver === 'function' ? new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
+    alignSurface();
+    visible = visible && entry.isIntersecting;
+    portal.style.visibility = ready && visible && !document.hidden ? 'visible' : 'hidden';
     if (visible) { render(); start(); } else stop();
     emitChange('visibility');
   }) : null;
   intersectionObserver?.observe(container);
   const onVisibility = () => {
+    alignSurface();
     if (document.hidden) stop(); else { render(); start(); }
     emitChange('visibility');
   };
@@ -1387,6 +1507,7 @@ function createLanyard(container, settings, notify, emergencyCleanup) {
     releaseDrag(true);
     resizeObserver?.disconnect(); intersectionObserver?.disconnect();
     window.removeEventListener('resize', resize);
+    window.removeEventListener('scroll', onScroll, true);
     document.removeEventListener('visibilitychange', onVisibility);
     document.removeEventListener('keydown', onEscape);
     motionQuery?.removeEventListener?.('change', onMotion);
@@ -1408,7 +1529,7 @@ function createLanyard(container, settings, notify, emergencyCleanup) {
     frontCanvas.height = backCanvas.height = strapCanvas.height = 1;
     renderer.dispose();
     if (!renderer.getContext().isContextLost()) renderer.forceContextLoss();
-    canvas.remove(); hitTarget.remove();
+    portal.remove();
   }
   emergencyCleanup(destroy);
   resize();

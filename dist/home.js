@@ -77,6 +77,9 @@ const waitForFonts = async font => {
     const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     let reducedMotion = !!motionQuery?.matches;
     let particles = [];
+    // A separate edge halo leaves the actual letter particles intact at rest.
+    let edgeFlecks = [];
+    let ambientTime = 0;
     let raf = 0;
     let sampleFrame = 0;
     let buildId = 0;
@@ -290,6 +293,28 @@ const waitForFonts = async font => {
       return true;
     };
 
+    const drawEdgeFlecks = dt => {
+      if (reducedMotion || !edgeFlecks.length) return false;
+      ambientTime += dt;
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      for (const fleck of edgeFlecks) {
+        const progress = (ambientTime / fleck.duration + fleck.phase) % 1;
+        // Slowly appear at the letter edge, drift only a few pixels, then fade.
+        // These are decorative copies; no point is removed from the word.
+        const travel = fleck.reach * easeOutCubic(progress);
+        const sway = Math.sin(progress * Math.PI) * fleck.sway;
+        const x = fleck.x + fleck.nx * travel - fleck.ny * sway;
+        const y = fleck.y + fleck.ny * travel + fleck.nx * sway - progress * 2;
+        ctx.globalAlpha = Math.pow(Math.sin(progress * Math.PI), 1.5) * fleck.opacity;
+        ctx.beginPath();
+        ctx.arc(x, y, fleck.radius * (1 - progress * .25), 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+      return true;
+    };
+
     const step = now => {
       const s = settingsRef.current;
       if (!s) return false;
@@ -387,10 +412,44 @@ const waitForFonts = async font => {
         particle.scale += scaleChange;
         if (Math.abs(scaleChange) > 0.001) moving = true;
 
-        const moveX = (baseX - particle.x) * follow;
-        const moveY = (baseY - particle.y) * follow;
-        particle.x += moveX;
-        particle.y += moveY;
+        const beforeX = particle.x;
+        const beforeY = particle.y;
+        if (reducedMotion) {
+          particle.x = baseX;
+          particle.y = baseY;
+          particle.springVx = particle.springVy = 0;
+        } else {
+          // A restrained spring returns the locally displaced dots with a
+          // small overshoot. The name never launches into a global scatter.
+          const substeps = Math.max(1, Math.ceil(dt * 120));
+          const springDt = dt / substeps;
+          for (let substep = 0; substep < substeps; substep++) {
+            particle.springVx += ((baseX - particle.x) * 170 - particle.springVx * 15) * springDt;
+            particle.springVy += ((baseY - particle.y) * 170 - particle.springVy * 15) * springDt;
+            particle.x += particle.springVx * springDt;
+            particle.y += particle.springVy * springDt;
+          }
+          if (!gathering && !bursting && !drift) {
+            const dx = particle.x - particle.targetX;
+            const dy = particle.y - particle.targetY;
+            const distance = Math.hypot(dx, dy);
+            const limit = Math.max(1, s.pointerRepel * 1.35);
+            if (distance > limit) {
+              particle.x = particle.targetX + dx / distance * limit;
+              particle.y = particle.targetY + dy / distance * limit;
+              particle.springVx = particle.springVy = 0;
+            }
+          }
+          if (Math.hypot(baseX - particle.x, baseY - particle.y) < .01 &&
+              Math.hypot(particle.springVx, particle.springVy) < .04) {
+            particle.x = baseX;
+            particle.y = baseY;
+            particle.springVx = particle.springVy = 0;
+          }
+          if (Math.abs(particle.springVx) + Math.abs(particle.springVy) > .04) moving = true;
+        }
+        const moveX = particle.x - beforeX;
+        const moveY = particle.y - beforeY;
         if (Math.abs(moveX) + Math.abs(moveY) > 0.02) moving = true;
 
         if (lines) {
@@ -423,6 +482,8 @@ const waitForFonts = async font => {
       ctx.globalAlpha = 1;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const ambient = drawEdgeFlecks(dt);
 
       const strokeWidth = Math.max(1, sizeBase * 0.65);
       if (lines) {
@@ -472,12 +533,12 @@ const waitForFonts = async font => {
 
       const scanning = drawScan(now, s);
 
-      return gathering || moving || repel || drift || bursting || scanning;
+      return gathering || moving || repel || drift || bursting || scanning || ambient;
     };
 
     const frame = now => {
       raf = 0;
-      if (!alive) return;
+      if (!alive || !visible || document.hidden) return;
       const s = settingsRef.current;
       if (s) {
         const key = layoutKey(s);
@@ -557,6 +618,26 @@ const waitForFonts = async font => {
       const imageData = offCtx.getImageData(0, 0, offscreen.width, offscreen.height);
       const targets = [];
       const sampleStep = Math.max(2, Math.floor(s.density));
+      const edges = [];
+      const opacityAt = (x, y) => x < 0 || y < 0 || x >= offscreen.width || y >= offscreen.height
+        ? 0 : imageData.data[(y * offscreen.width + x) * 4 + 3];
+
+      // Find the true glyph outline and its outward normal, including the
+      // curved edges. A fixed sample budget avoids accumulating particles.
+      for (let y = 1; y < offscreen.height - 1; y += 2) {
+        for (let x = 1; x < offscreen.width - 1; x += 2) {
+          if (opacityAt(x, y) < 120) continue;
+          const nx = opacityAt(x - 2, y) - opacityAt(x + 2, y);
+          const ny = opacityAt(x, y - 2) - opacityAt(x, y + 2);
+          const length = Math.hypot(nx, ny);
+          if (length < 140) continue;
+          edges.push({
+            x: nextWidth / 2 - offscreen.width / 2 + x,
+            y: nextHeight / 2 - offscreen.height / 2 + y,
+            nx: nx / length, ny: ny / length
+          });
+        }
+      }
 
       for (let y = 0; y < offscreen.height; y += sampleStep) {
         for (let x = 0; x < offscreen.width; x += sampleStep) {
@@ -585,6 +666,20 @@ const waitForFonts = async font => {
       canvas.height = Math.max(1, Math.floor(height * dpr));
       layer.width = canvas.width;
       layer.height = canvas.height;
+
+      const fleckCount = Math.min(edges.length, clamp(Math.round(textWidth / 9), 24, 76));
+      const maxReach = clamp(Math.min(nextWidth * .035, nextHeight * .18), 8, 18);
+      edgeFlecks = Array.from({ length: fleckCount }, (_, index) => {
+        const edge = edges[Math.floor(index * edges.length / fleckCount)];
+        const seed = ((index * 9301 + 49297) % 233280) / 233280;
+        return {
+          ...edge, phase: (index * .61803398875) % 1,
+          duration: 3.2 + seed * 2.4, reach: maxReach * (.45 + seed * .55),
+          sway: (seed - .5) * 3, radius: .65 + seed * .65,
+          opacity: .28 + seed * .27
+        };
+      });
+      ambientTime = 0;
 
       bounds.left = Infinity;
       bounds.right = -Infinity;
@@ -622,6 +717,8 @@ const waitForFonts = async font => {
           oy: 0,
           vx: 0,
           vy: 0,
+          springVx: 0,
+          springVy: 0,
           angle: REST_ANGLE,
           length: 0,
           radius: 0,
@@ -696,6 +793,8 @@ const waitForFonts = async font => {
           particle.oy = 0;
           particle.vx = 0;
           particle.vy = 0;
+          particle.springVx = 0;
+          particle.springVy = 0;
         });
       }
       wake();
@@ -713,6 +812,7 @@ const waitForFonts = async font => {
 
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
+      if (!visible && raf) { cancelAnimationFrame(raf); raf = 0; }
       wake();
     });
     intersectionObserver.observe(container);
