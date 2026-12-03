@@ -42,7 +42,9 @@
 .photo-plant { position:absolute; display:block; transform:translate(-50%,-100%); border:0; border-radius:0; padding:0; margin:0; background:transparent; pointer-events:auto; touch-action:none; cursor:grab; line-height:0; -webkit-user-select:none; user-select:none; }
 .photo-plant > img { display:block; width:100%; height:auto; pointer-events:none; -webkit-user-drag:none; }
 .photo-plant:active { cursor:grabbing; }
-.photo-plant.is-selected,.photo-plant:focus-visible { outline:2px solid #fffde0; outline-offset:3px; }
+.photo-plant.is-selected { outline:0; }
+.photo-plant.is-selected > img { filter:drop-shadow(1px 0 0 #fffde0) drop-shadow(-1px 0 0 #fffde0) drop-shadow(0 1px 0 #fffde0) drop-shadow(0 -1px 0 #fffde0); }
+.photo-plant:focus-visible { outline:1px dashed #fffde0; outline-offset:1px; }
 .photo-plant.is-selected::after { content:""; position:absolute; bottom:-7px; left:calc(50% - 4px); width:8px; height:8px; border-radius:50%; background:#fffde0; box-shadow:0 0 0 2px #244c37; }
 .photo-stage.is-placing { cursor:crosshair; }
 .photo-stage.is-drag-over { outline:3px solid #e0eb8c; outline-offset:-3px; }

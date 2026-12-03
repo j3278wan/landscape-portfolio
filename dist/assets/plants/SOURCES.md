@@ -1,8 +1,8 @@
 # Plant illustration sources
 
-These 14 transparent SVGs are original, code-authored botanical illustrations made for this portfolio's local photo-planting playground. The paths, leaf shapes, flower shapes, branch arrangements and colour palettes were written for this project. Repeated leaves and florets use deterministic coordinate placement. No third-party photographs, cutout packs, traced artwork, stock assets, or generative-image output are included.
+These 66 transparent SVGs are original, code-authored botanical illustrations made for this portfolio's local photo-planting playground. The paths, leaf shapes, flower shapes, branch arrangements and colour palettes were written for this project. Repeated leaves and florets use deterministic coordinate placement. No third-party photographs, cutout packs, traced artwork, stock assets, or generative-image output are included.
 
-Each SVG includes its own accessible title, description and local gradients. It has a `320 × 320` view box, a transparent background, and no external fonts, images, scripts or network references. The illustrations show complete above-ground plant forms, with the base near the bottom of the canvas.
+Each SVG includes its own accessible title, description and local gradients. It has an individually fitted view box and proportional intrinsic dimensions, a transparent background, and no external fonts, images, scripts or network references. All 66 viewports were measured from rendered alpha, including strokes, and retain about 1.5 SVG units of clear padding on each edge. The original 14 drawings were not redrawn; only their viewport and intrinsic dimensions changed. The illustrations show complete above-ground plant forms, with the base near the bottom of the canvas.
 
 ## What these assets represent
 
@@ -57,3 +57,101 @@ Those tags are separate from the illustration design. See
 source table, conservative normalization and review limits. Each entry also
 contains its own `careSources` URLs and evidence notes. No reference photographs
 were downloaded or copied when adding those tags.
+
+## Plant-sheet expansion
+
+The user supplied three plant-list screenshots. After repeated rows were removed,
+52 new illustrations were added. The generic Black-Eyed Susan row reuses the
+existing representative asset; this does not identify a cultivar from the sheet.
+The original 14 plus the 52 additions give 66 local illustration assets.
+
+The reference links below were researched for names and visible plant habits.
+No reference photo pixels were downloaded into these SVGs, copied, traced,
+embedded, or used as downloadable assets. Leaves, branches, petals and florets
+are original SVG geometry. Local deterministic code combines different growth
+habits: mounded and columnar evergreens, needle sprays, lacecap and mophead
+hydrangeas, rosette roses, flower spikes, bulbs, ferns and groundcover mats.
+
+These are **stylized elevation illustrations**, not photographic cutouts.
+Unspecified selections—Northern Exposure coral bells, white astilbe,
+pink peony, Single Late tulip and the Endless Summer series—use representative
+color or flower form; the artwork does not resolve an unspecified cultivar.
+Mini Stars delphinium is shown as a representative mixed-color strain.
+Flower color can also vary with soil, season and plant age.
+
+| File | Plant shown | Name/habit references |
+| --- | --- | --- |
+| `english-lavender.svg` | English lavender — *Lavandula angustifolia* | [Lavandula angustifolia](https://www.rhs.org.uk/plants/91398/lavandula-angustifolia/details) |
+| `all-gold-hakone-grass.svg` | All Gold Japanese forest grass — *Hakonechloa macra 'All Gold'* | [Hakonechloa macra 'All Gold'](https://www.rhs.org.uk/plants/198566/hakonechloa-macra-all-gold/details) |
+| `green-gem-boxwood.svg` | Green Gem boxwood — *Buxus 'Green Gem'* | [Buxus 'Green Gem'](https://plants.ces.ncsu.edu/plants/buxus-green-gem/) |
+| `green-mountain-boxwood.svg` | Green Mountain boxwood — *Buxus 'Green Mountain'* | [Buxus 'Green Mountain'](https://plants.ces.ncsu.edu/plants/buxus-green-mountain/) |
+| `blue-globe-spruce.svg` | Blue globe spruce — *Picea pungens 'Glauca Globosa'* | [Picea pungens 'Glauca Globosa'](https://www.rhs.org.uk/plants/91537/picea-pungens-glauca-group-globosa/details) |
+| `standard-blue-globe-spruce.svg` | Blue globe spruce — standard — *Picea pungens 'Glauca Globosa' (standard form)* | [Picea pungens 'Glauca Globosa' (standard form)](https://www.loennursery.com/collections/on-sale/products/pca-pn-glb) |
+| `lets-dance-diva-hydrangea.svg` | Let's Dance Diva hydrangea — *Hydrangea macrophylla 'SMHMLDD'* | [Hydrangea macrophylla 'SMHMLDD'](https://plantfinder.mobot.org/PlantFinderDetails.aspx?isprofile=0&pt=4&taxonid=366288&z=6) |
+| `incrediball-hydrangea.svg` | Incrediball hydrangea — *Hydrangea arborescens 'Abetwo'* | [Hydrangea arborescens 'Abetwo'](https://www.avknursery.com/product/incrediballr-hydrangea) |
+| `lets-dance-sky-view-hydrangea.svg` | Let's Dance Sky View hydrangea — *Hydrangea macrophylla × serrata 'SMNHSME'* | [Hydrangea macrophylla × serrata 'SMNHSME'](https://springmeadownursery.com/plantfinder/lets-dance-sky-view/) |
+| `endless-summer-hydrangea.svg` | Endless Summer hydrangea — *Hydrangea macrophylla (Endless Summer series; cultivar unspecified)* | [Hydrangea macrophylla (Endless Summer series; cultivar unspecified)](https://endlesssummerhydrangeas.com/product/the-original-reblooming-hydrangea/) |
+| `eternity-hydrangea.svg` | Eternity hydrangea — *Hydrangea macrophylla 'Youmetwo'* | [Hydrangea macrophylla 'Youmetwo'](https://www.rhs.org.uk/plants/243634/hydrangea-macrophylla-youmetwo/details) |
+| `big-daddy-hydrangea.svg` | Big Daddy hydrangea — *Hydrangea macrophylla 'Big Daddy'* | [Hydrangea macrophylla 'Big Daddy'](https://rountreenurseryandsupply.com/plant-name/Hydrangea-macrophylla-Big-Daddy) |
+| `zorro-hydrangea.svg` | Zorro hydrangea — *Hydrangea macrophylla 'Zorro'* | [Hydrangea macrophylla 'Zorro'](https://www.rhs.org.uk/plants/229063/hydrangea-macrophylla-zorro-l/details) |
+| `tiny-tuff-stuff-hydrangea.svg` | Tiny Tuff Stuff hydrangea — *Hydrangea serrata 'MAKD'* | [Hydrangea serrata 'MAKD'](https://active.inspection.gc.ca/english/plaveg/pbrpov/cropreport/hydr/app00008900e.shtml?wbdisable=false); [Tiny Tuff Stuff photo reference](https://hydrangea.com/products/tiny-tuff-stuff-mountain-hydrangea) |
+| `windermere-rose.svg` | Windermere rose — *Rosa 'Aushomer'* | [Rosa 'Aushomer'](https://www.davidaustinroses.com/products/windermere) |
+| `desdemona-rose.svg` | Desdemona rose — *Rosa 'Auskindling'* | [Rosa 'Auskindling'](https://www.wagnersrosenursery.com.au/products/desdemona-auskindling) |
+| `mini-stars-delphinium.svg` | Mini Stars delphinium — *Delphinium 'Mini Stars'* | [Delphinium 'Mini Stars'](https://www.waltersgardens.com/variety.php?ID=DELDW) |
+| `fireglow-japanese-maple.svg` | Fireglow Japanese maple — *Acer palmatum 'Fireglow'* | [Acer palmatum 'Fireglow'](https://www.rhs.org.uk/plants/51073/acer-palmatum-fireglow-a/details) |
+| `black-lace-elderberry.svg` | Black Lace elderberry — *Sambucus nigra f. porphyrophylla 'Eva'* | [Sambucus nigra f. porphyrophylla 'Eva'](https://www.rhs.org.uk/plants/197771/sambucus-nigra-f-porphyrophylla-eva/details) |
+| `erica-astilbe.svg` | Erica astilbe — *Astilbe 'Erica' (× arendsii)* | [Astilbe 'Erica' (× arendsii)](https://www.rhs.org.uk/plants/1799/astilbe-erica-%C3%97-arendsii/details) |
+| `white-astilbe.svg` | White garden astilbe — *Astilbe (white-flowered hybrid; cultivar unspecified)* | [Astilbe (white-flowered hybrid; cultivar unspecified)](https://www.rhsplants.co.uk/plants/_/astilbe-white/classid.2000047982/) |
+| `whoops-a-daisy.svg` | Whoops-a-Daisy Shasta daisy — *Leucanthemum × superbum 'Whoops-a-Daisy'* | [Leucanthemum × superbum 'Whoops-a-Daisy'](https://www.whiteflowerfarm.com/products/leucanthemum-x-superbum-whoops-a-daisy) |
+| `charming-billy-iris.svg` | Charming Billy Siberian iris — *Iris 'Charming Billy' (Siberian Group)* | [Iris 'Charming Billy' (Siberian Group)](https://www.rhs.org.uk/plants/367367/iris-charming-billy-sib/details) |
+| `golden-irish-yew.svg` | Golden Irish yew — *Taxus baccata Fastigiata Aurea Group* | [Taxus baccata Fastigiata Aurea Group](https://www.rhs.org.uk/plants/144184/taxus-baccata-fastigiata-aurea-group/details) |
+| `silver-bullet-hosta.svg` | Silver Bullet hosta — *Hosta 'Silver Bullet'* | [Hosta 'Silver Bullet'](https://www.waltersgardens.com/variety.php?ID=HSSBU) |
+| `fragrant-bouquet-hosta.svg` | Fragrant Bouquet hosta — *Hosta 'Fragrant Bouquet'* | [Hosta 'Fragrant Bouquet'](https://www.rhs.org.uk/plants/102561/hosta-fragrant-bouquet-v/details) |
+| `northern-exposure-heuchera.svg` | Northern Exposure coral bells — *Heuchera Northern Exposure Group* | [Heuchera Northern Exposure Group](https://plants.ces.ncsu.edu/plants/heuchera-northern-exposuretm-group/common-name/coral-bells/) |
+| `ostrich-fern.svg` | Ostrich fern — *Matteuccia struthiopteris* | [Matteuccia struthiopteris](https://www.rhs.org.uk/plants/10920/matteuccia-struthiopteris/details) |
+| `goblet-daffodil.svg` | Goblet daffodil — *Narcissus 'Goblet'* | [Narcissus 'Goblet'](https://www.rhs.org.uk/plants/154301/narcissus-goblet-1/details) |
+| `hicks-yew.svg` | Hicks yew — *Taxus × media 'Hicksii'* | [Taxus × media 'Hicksii'](https://dawesarb.arboretumexplorer.org/taxon-2594.aspx) |
+| `moss-phlox.svg` | Moss phlox — *Phlox subulata* | [Phlox subulata](https://www.rhs.org.uk/plants/97337/phlox-subulata/details) |
+| `blue-emerald-phlox.svg` | Blue Emerald creeping phlox — *Phlox subulata 'Blue Emerald'* | [Phlox subulata 'Blue Emerald'](https://www.waltersgardens.com/variety.php?ID=PHSBE) |
+| `rose-quartz-phlox.svg` | Rose Quartz phlox — *Phlox 'Rose Quartz'* | [Phlox 'Rose Quartz'](https://www.waltersgardens.com/variety.php?ID=PHSRQ) |
+| `blue-fescue.svg` | Blue fescue — *Festuca glauca* | [Festuca glauca](https://www.rhs.org.uk/plants/7181/festuca-glauca-vill/details) |
+| `purple-mountain-saxifrage.svg` | Purple mountain saxifrage — *Saxifraga oppositifolia* | [Saxifraga oppositifolia](https://www.rhs.org.uk/plants/16684/saxifraga-oppositifolia-7/details) |
+| `lifelong-saxifrage.svg` | Lifelong saxifrage — *Saxifraga paniculata* | [Saxifraga paniculata](https://hortflora.rbg.vic.gov.au/taxon/ad94c1ac-5340-11e7-b82b-005056b0018f) |
+| `frikarts-aster.svg` | Frikart's aster — *Aster × frikartii* | [Aster × frikartii](https://www.rhs.org.uk/plants/98260/aster-%C3%97-frikartii/details) |
+| `coronation-gold-yarrow.svg` | Coronation Gold yarrow — *Achillea 'Coronation Gold'* | [Achillea 'Coronation Gold'](https://www.rhs.org.uk/plants/95560/achillea-coronation-gold/details) |
+| `garden-phlox.svg` | Garden phlox — *Phlox paniculata* | [Phlox paniculata](https://www.rhs.org.uk/plants/12736/phlox-paniculata/details) |
+| `summer-blues-delphinium.svg` | Summer Blues delphinium — *Delphinium grandiflorum 'Summer Blues'* | [Delphinium grandiflorum 'Summer Blues'](https://www.rhs.org.uk/plants/207803/delphinium-grandiflorum-summer-blues-summer-series/details) |
+| `bleu-aimable-tulip.svg` | Bleu Aimable tulip — *Tulipa 'Bleu Aimable'* | [Tulipa 'Bleu Aimable'](https://www.rhs.org.uk/plants/51166/tulipa-bleu-aimable-5/details) |
+| `cool-crystal-tulip.svg` | Cool Crystal tulip — *Tulipa 'Cool Crystal'* | [Tulipa 'Cool Crystal'](https://www.farmergracy.co.uk/products/tulip-cool-crystal-bulbs-uk) |
+| `single-late-tulip.svg` | Single late tulip — *Tulipa (Single Late Group; cultivar unspecified)* | [Tulipa (Single Late Group; cultivar unspecified)](https://pacificbulbsociety.org/pbswiki/index.php/TulipaHybrids) |
+| `angel-face-rose.svg` | Angel Face rose — *Rosa 'Angel Face'* | [Rosa 'Angel Face'](https://artsnursery.com/products/rosa-angel-face-2790) |
+| `lavender-ice-rose.svg` | Lavender Ice rose — *Rosa 'Tan04249'* | [Rosa 'Tan04249'](https://knightsroses.com.au/product/lavender-ice/) |
+| `eden-climbing-rose.svg` | Eden climbing rose — *Rosa 'Meiviolin'* | [Rosa 'Meiviolin'](https://starrosesandplants.com/plants/eden-climber/) |
+| `amber-waves-heuchera.svg` | Amber Waves coral bells — *Heuchera 'Amber Waves'* | [Heuchera 'Amber Waves'](https://www.terranovanurseries.com/product/heuchera-amber-waves/) |
+| `angelinas-teacup-sedum.svg` | Angelina's Teacup stonecrop — *Sedum 'Angelina’s Teacup'* | [Sedum 'Angelina’s Teacup'](https://www.rhs.org.uk/plants/505475/sedum-angelinas-teacup/details) |
+| `younique-pink-astilbe.svg` | Younique Pink astilbe — *Astilbe 'Verspink'* | [Astilbe 'Verspink'](https://www.rhs.org.uk/plants/298968/astilbe-younique-pink-verspink-younique-series/details) |
+| `suffruticosa-boxwood.svg` | Suffruticosa boxwood — *Buxus sempervirens 'Suffruticosa'* | [Buxus sempervirens 'Suffruticosa'](https://www.rhs.org.uk/plants/99372/buxus-sempervirens-suffruticosa/details) |
+| `panicle-hydrangea.svg` | Panicle hydrangea — *Hydrangea paniculata* | [Hydrangea paniculata](https://www.rhs.org.uk/plants/trials-awards/plant-trial-results/hydrangea-paniculata) |
+| `pink-peony.svg` | Pink peony — *Paeonia (pink-flowered selection; species unspecified)* | [Paeonia (pink-flowered selection; species unspecified)](https://homegarden.cahnr.uconn.edu/factsheets/peonies/) |
+
+## Regeneration and tight boundaries
+
+- `scripts/generate_plant_expansion.py` authors only the 52 added SVGs from the
+  curated manifest. It does not overwrite the original 14 drawings.
+- `scripts/crop_plant_expansion.cjs` measures each SVG's rendered alpha at 3×
+  resolution, includes visible strokes, then updates only `viewBox`, `width`
+  and `height`. There is no opaque background or artificial shadow padding.
+- `scripts/plant-asset-bounds.json` records every resulting aspect ratio and
+  viewport. Editors should use the asset's intrinsic ratio, not a square box.
+
+Run from the repository root with Python 3, Node and the local Playwright/Chromium
+test dependencies available:
+
+```sh
+python3 scripts/generate_plant_expansion.py
+node scripts/crop_plant_expansion.cjs
+```
+
+The SVG contents remain ordinary local paths and gradients, usable without
+JavaScript, external image services or fonts. This generator is a development
+helper; it is not loaded by the portfolio.

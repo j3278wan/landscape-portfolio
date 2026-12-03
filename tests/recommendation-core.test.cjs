@@ -126,9 +126,15 @@ test('catalog matching requires actual care evidence tags, never guessed region 
 
 test('all real-catalog results obey chosen tags and local matching does not mutate catalog',()=>{
   const original=JSON.stringify(catalog);
-  assert.equal(catalog.length,14);
+  assert.equal(catalog.length,66);
+  const verified=catalog.filter(plant=>plant.care?.light?.length && plant.careSources?.length);
+  const illustrationOnly=catalog.filter(plant=>!plant.care?.light?.length);
+  assert.equal(verified.length,14,'existing sourced care records are preserved');
+  assert.equal(illustrationOnly.length,52,'new illustration entries do not invent care facts');
   for(const light of core.LIGHTS)for(const maintenance of [...core.CARE,null]){
     const result=core.catalogMatches(catalog,{light,maintenance,count:3});
+    assert.deepEqual(result.candidates,core.catalogMatches(verified,{light,maintenance,count:3}).candidates,
+      'unknown-care artwork never changes the recommendations');
     assert.ok(result.candidates.length<=3);
     for(const candidate of result.candidates){
       const plant=catalog.find(item=>item.id===candidate.id);

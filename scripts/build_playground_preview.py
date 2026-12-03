@@ -1,61 +1,72 @@
 #!/usr/bin/env python3
-"""Build a small, self-contained Playground review ZIP without publishing it.
-
+"""Package an offline Home + Playground review without publishing either page.
 Run: python3 scripts/build_playground_preview.py
-Uses the same asset inliner as the full-portfolio preview. No dependencies.
+Images, styles and scripts are embedded. Other portfolio links open the live site.
 """
-from pathlib import Path
+from html import escape
+from urllib.parse import urlsplit
 import re
 import zipfile
-
 import build_preview as preview
 
+LIVE = 'https://j3278wan.github.io/landscape-portfolio/'
 
-class PlaygroundPage(preview.InlinePage):
+class ReviewPage(preview.InlinePage):
     def handle_starttag(self, tag, attrs, self_closing=False):
-        if tag == "a":
-            attrs = [
-                (key, "https://j3278wan.github.io/landscape-portfolio/"
-                 if key == "href" and value == "index.html" else value)
-                for key, value in attrs
-            ]
+        if tag == 'a':
+            values = dict(attrs)
+            href = values.get('href', '')
+            resource = preview.local_path(href, self.path) if href else None
+            if resource:
+                relative = resource.relative_to(preview.DIST).as_posix()
+                suffix = '#' + urlsplit(href).fragment if urlsplit(href).fragment else ''
+                values['href'] = (relative if relative in ('index.html', 'playground.html') else LIVE + relative) + suffix
+            serialized = ''.join(f' {key}' if value is None else f' {key}="{escape(value, quote=True)}"' for key, value in values.items())
+            self.parts.append(f'<a{serialized}>')
+            return
         super().handle_starttag(tag, attrs, self_closing)
+
+    def append_scripts(self):
+        if not self.inserted_scripts:
+            self.parts.extend(preview.script_element(source) for source in self.scripts)
+            self.inserted_scripts = True
 
 
 def main():
     preview.ASSETS.clear()
     preview.ASSET_KEYS.clear()
-    document = PlaygroundPage(preview.DIST / "playground.html").document()
-
+    documents = {name: ReviewPage(preview.DIST / name).document() for name in ('index.html', 'playground.html')}
     def embed(match):
         asset = preview.ASSETS[match.group(1)]
         return f"data:{asset['mime']};base64,{asset['base64']}"
+    output = preview.ROOT / 'build' / 'portfolio-studio-preview'
+    output.mkdir(parents=True, exist_ok=True)
+    for name, document in documents.items():
+        document = re.sub(r'__JESSIE_(?:DATA|LINK)_(\d+)__', embed, document)
+        document = document.replace('<title>', '<title>Unpublished preview · ', 1)
+        (output / name).write_text(document, encoding='utf-8')
+    archive = output.parent / 'portfolio-studio-preview.zip'
+    with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as bundle:
+        for name in documents:
+            bundle.write(output / name, name)
+        bundle.write(preview.ROOT / 'tests/fixtures/synthetic-backyard.png', 'sample-backyard.png')
+        bundle.write(preview.DIST / 'assets/REACT-BITS-LICENSE.txt', 'REACT-BITS-LICENSE.txt')
+        bundle.writestr('START-HERE.txt', '''Unpublished Home + Planting Playground preview
 
-    document = re.sub(r"__JESSIE_(?:DATA|LINK)_(\d+)__", embed, document)
-    document = re.sub(r"<title>.*?</title>", "<title>Unpublished Playground Preview — Jessie Wang</title>", document, count=1)
-    output = preview.ROOT / "build"
-    output.mkdir(exist_ok=True)
-    html = output / "playground-studio-preview.html"
-    html.write_text(document, encoding="utf-8")
-    archive = output / "playground-studio-preview.zip"
-    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle:
-        bundle.write(html, html.name)
-        bundle.write(preview.ROOT / "tests/fixtures/synthetic-backyard.png", "sample-backyard.png")
-        bundle.writestr("START-HERE.txt", """Unpublished Planting Playground preview
+1. Unzip this folder and open index.html. This is the NEW homepage preview.
+2. Move/click over the white JESSIE WANG particles. Try the larger Playground entrance.
+3. Practice in Example backyard, or select Use my backyard photo.
+4. sample-backyard.png is a synthetic test image, not a client's photograph.
+5. Watch 30s guide opens the real interface recording, with playback controls.
+6. Plant finder defaults to a labelled local demo, not a live AI model.
 
-1. Unzip this folder and open playground-studio-preview.html in a modern browser.
-2. Try the Sample garden, or select Use my backyard photo.
-3. Choose sample-backyard.png for a synthetic test garden, or your own local photo.
-4. Search the shared library, select a plant, and click or tap the canvas.
-5. Try AI plant finder: the default is a clearly labelled local demo, not a live AI model.
-
+Keep index.html and playground.html together. Back to portfolio returns to this
+preview homepage. Project/About/Contact links open the existing live portfolio.
+The live website does not include these unpublished changes yet.
 Photos stay in your browser. Refreshing clears the session.
-This ZIP does not publish anything or change the live portfolio.
-Back to portfolio opens the existing live website.
-""")
-    print(f"Created {html.relative_to(preview.ROOT)} ({html.stat().st_size:,} bytes)")
-    print(f"Created {archive.relative_to(preview.ROOT)} ({archive.stat().st_size:,} bytes)")
+''')
+    print(f'Created {output.relative_to(preview.ROOT)}/index.html and playground.html')
+    print(f'Created {archive.relative_to(preview.ROOT)} ({archive.stat().st_size:,} bytes)')
 
-
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

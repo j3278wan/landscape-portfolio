@@ -4,10 +4,19 @@
 `window.PlaygroundPlants` for the sample garden, photo editor and local
 recommendation matcher. It requires no build step or remote data request.
 
-The current library contains 14 curated plants. The user's external plant
-spreadsheet/PDF has **not** been imported into this version; no unseen rows or
-cultivars have been inferred. Its catalog can be expanded once the source list
-is readable.
+The current library contains **66 entries**: the original 14 illustrations and
+52 additions based on the visible plant names in the user's three spreadsheet
+screenshots. The screenshot transcription contains one further recognizable
+concept, Black-eyed Susan, which uses the existing representative Goldsturm
+entry. Repeated screenshot rows are not added twice. The original Google Sheet
+and oversized PDF have not been imported as structured data; this is a
+screenshot-based expansion, not a claim of reading unseen spreadsheet rows.
+
+All 66 entries can be chosen manually in the shared library. **Only the original
+14 currently carry verified care tags.** The 52 additions intentionally omit
+`care` and `careSources`, so the recommendation matcher cannot present them as
+matches for light or maintenance constraints. Their separate `referenceSources`
+verify naming and provide visual reference pages, not site-suitability ratings.
 
 ## Entry format
 
@@ -41,8 +50,15 @@ is readable.
 - `care.maintenance` is `low`, `moderate`, or `high`. A source rating of
   **Medium** maps to **moderate**. A low rating does not mean no watering,
   pruning, establishment work, or pest management.
-- Each verified attribute has a source in `careSources`. Unknown attributes
+- Each verified care attribute has a source in `careSources`. Unknown attributes
   are omitted; a missing value must never count as satisfying that constraint.
+- `referenceSources` documents taxon naming and visual-reference pages for new
+  illustrations. It is deliberately separate from `careSources`.
+- `identityStatus` is `verified` for an identifiable taxon/cultivar or
+  `representative-selection` for a general species, series or unspecified
+  selection. It does not describe care verification.
+- `aliases` retains recognizable sheet labels and corrected spellings for search;
+  an alias is not an accepted botanical name.
 
 ## Scope of matching
 
@@ -61,7 +77,7 @@ Only explicit light categories are normalized. Dappled light is not mapped to
 lists only part shade, the catalog retains that conservative category rather
 than adding full sun from a general impression of the plant.
 
-## Evidence
+## Care evidence — original 14
 
 Care fields were checked on 2 December 2026 using the exact taxon/cultivar
 entries linked below. Missouri Botanical Garden evidence was available in
@@ -93,6 +109,114 @@ while Missouri Botanical Garden lists medium. The catalog conservatively uses
 `moderate` and records both sources. The bigleaf hydrangea illustration and care
 entry are species-level; they do not claim a specific cultivar's hardiness or
 reblooming characteristics.
+
+## Screenshot expansion and taxonomy decisions
+
+`scripts/plant-expansion.json` is the working inventory: stable IDs, normalized
+names, visual habit notes, aliases, and the actually consulted reference URLs.
+The original screenshots supplied names, not reliable care fields. Sources
+include RHS, extension/botanical-garden databases, breeder cultivar pages and
+nurseries. Some were accessible as indexed page text or image captions; these
+reference pages were used for naming and visual form, never copied into artwork.
+No third-party plant photos are bundled, traced, or displayed in the app.
+
+Important normalization decisions:
+
+- **All Golden** becomes the recognized **All Gold** Hakone grass cultivar.
+- **Green Gem** is retained as `Buxus 'Green Gem'`; the sheet's species-level
+  `B. microphylla` is not asserted for that hybrid cultivar.
+- **Suffruticosa** belongs to `Buxus sempervirens`, correcting the sheet's
+  `B. microphylla` label.
+- The globe spruce shrub and its **standard** form are separate visual assets
+  for the same cultivar. Standard means a trunk-supported/grafted form, not a
+  second species.
+- Trade names are mapped where verified: Let's Dance Diva → **SMHMLDD**;
+  Incrediball → **Abetwo**; Let's Dance Sky View → **SMNHSME**; Eternity →
+  **Youmetwo**; Tiny Tuff Stuff → **MAKD**; Windermere → **Aushomer**;
+  Desdemona → **Auskindling**; Black Lace → **Eva**; Lavender Ice → **Tan04249**;
+  Eden Climber → **Meiviolin**; Younique Pink → **Verspink**.
+- **Endless Summer** names a collection. The reference page illustrates The
+  Original (`Bailmer`), but the screenshot does not identify that cultivar;
+  the catalog preserves an unspecified series selection.
+- **Northern Exposure** is a multi-colour Heuchera group. Its cultivar and leaf
+  colour are unresolved; the artwork is explicitly representative.
+- **Mini Stars** is a mixed-colour New Zealand delphinium strain. Its rendered
+  flowers are illustrative, not a promise of one fixed colour.
+- **Rose Quartz** is hybrid creeping phlox, not tall garden phlox.
+- **Osreich fern** is corrected to **ostrich fern** using its supplied botanical
+  name. **Hicks Yew 47** becomes Hicks yew (`Taxus × media 'Hicksii'`); `47` is
+  unexplained and is not treated as a cultivar, height or spacing.
+- **Angel Face / Lavender Ice** contains two independently verified rose names,
+  so it becomes two distinct assets. They are not synonyms.
+- **Lifelong saxifrage** is a recognized common name of `Saxifraga paniculata`.
+  Purple mountain saxifrage resolves to `Saxifraga oppositifolia`.
+- White astilbe, moss phlox, blue fescue, Frikart's aster, garden phlox, Single
+  Late tulips, panicle hydrangea and pink peony remain general selections.
+  The pink peony's species, cultivar and flower form are unresolved. No
+  popular cultivar was silently substituted for any generic row.
+- The generic **Black-eyed Susan / Rudbeckia** row is represented by the
+  pre-existing Goldsturm illustration. The screenshot is not evidence that
+  the user's plant was that cultivar.
+
+Duplicate source labels collapsed include Blue Emerald, Moss Phlox, Green Gem,
+Astilbe, Goblet daffodil, Incrediball, Blue Globe Spruce, Sky View, Endless Summer,
+Mini Stars, Fireglow, Windermere and Fragrant Bouquet. Repeated names do not
+create multiple library entries.
+
+| New catalog entry | Normalized botanical name | Scope | Naming / visual reference |
+| --- | --- | --- | --- |
+| English lavender | Lavandula angustifolia | Identified taxon / cultivar | [Reference](https://www.rhs.org.uk/plants/91398/lavandula-angustifolia/details) |
+| All Gold Japanese forest grass | Hakonechloa macra 'All Gold' | Identified taxon / cultivar | [Reference](https://www.rhs.org.uk/plants/198566/hakonechloa-macra-all-gold/details) |
+| Green Gem boxwood | Buxus 'Green Gem' | Identified taxon / cultivar | [Reference](https://plants.ces.ncsu.edu/plants/buxus-green-gem/) |
+| Green Mountain boxwood | Buxus 'Green Mountain' | Identified taxon / cultivar | [Reference](https://plants.ces.ncsu.edu/plants/buxus-green-mountain/) |
+| Blue globe spruce | Picea pungens 'Glauca Globosa' | Identified taxon / cultivar | [Reference](https://www.rhs.org.uk/plants/91537/picea-pungens-glauca-group-globosa/details) |
+| Blue globe spruce — standard | Picea pungens 'Glauca Globosa' (standard form) | Identified taxon / cultivar | [Reference](https://www.loennursery.com/collections/on-sale/products/pca-pn-glb) |
+| Let's Dance Diva hydrangea | Hydrangea macrophylla 'SMHMLDD' | Identified taxon / cultivar | [Reference](https://plantfinder.mobot.org/PlantFinderDetails.aspx?isprofile=0&pt=4&taxonid=366288&z=6) |
+| Incrediball hydrangea | Hydrangea arborescens 'Abetwo' | Identified taxon / cultivar | [Reference](https://www.avknursery.com/product/incrediballr-hydrangea) |
+| Let's Dance Sky View hydrangea | Hydrangea macrophylla × serrata 'SMNHSME' | Identified taxon / cultivar | [Reference](https://springmeadownursery.com/plantfinder/lets-dance-sky-view/) |
+| Endless Summer hydrangea | Hydrangea macrophylla (Endless Summer series; cultivar unspecified) | Representative selection | [Reference](https://endlesssummerhydrangeas.com/product/the-original-reblooming-hydrangea/) |
+| Eternity hydrangea | Hydrangea macrophylla 'Youmetwo' | Identified taxon / cultivar | [Reference](https://www.rhs.org.uk/plants/243634/hydrangea-macrophylla-youmetwo/details) |
+| Big Daddy hydrangea | Hydrangea macrophylla 'Big Daddy' | Identified taxon / cultivar | [Reference](https://rountreenurseryandsupply.com/plant-name/Hydrangea-macrophylla-Big-Daddy) |
+| Zorro hydrangea | Hydrangea macrophylla 'Zorro' | Identified taxon / cultivar | [Reference](https://www.rhs.org.uk/plants/229063/hydrangea-macrophylla-zorro-l/details) |
+| Tiny Tuff Stuff hydrangea | Hydrangea serrata 'MAKD' | Identified taxon / cultivar | [Reference](https://active.inspection.gc.ca/english/plaveg/pbrpov/cropreport/hydr/app00008900e.shtml?wbdisable=false) |
+| Windermere rose | Rosa 'Aushomer' | Identified taxon / cultivar | [Reference](https://www.davidaustinroses.com/products/windermere) |
+| Desdemona rose | Rosa 'Auskindling' | Identified taxon / cultivar | [Reference](https://www.wagnersrosenursery.com.au/products/desdemona-auskindling) |
+| Mini Stars delphinium | Delphinium 'Mini Stars' | Representative selection | [Reference](https://www.waltersgardens.com/variety.php?ID=DELDW) |
+| Fireglow Japanese maple | Acer palmatum 'Fireglow' | Identified taxon / cultivar | [Reference](https://www.rhs.org.uk/plants/51073/acer-palmatum-fireglow-a/details) |
+| Black Lace elderberry | Sambucus nigra f. porphyrophylla 'Eva' | Identified taxon / cultivar | [Reference](https://www.rhs.org.uk/plants/197771/sambucus-nigra-f-porphyrophylla-eva/details) |
+| Erica astilbe | Astilbe 'Erica' (× arendsii) | Identified taxon / cultivar | [Reference](https://www.rhs.org.uk/plants/1799/astilbe-erica-%C3%97-arendsii/details) |
+| White garden astilbe | Astilbe (white-flowered hybrid; cultivar unspecified) | Representative selection | [Reference](https://www.rhsplants.co.uk/plants/_/astilbe-white/classid.2000047982/) |
+| Whoops-a-Daisy Shasta daisy | Leucanthemum × superbum 'Whoops-a-Daisy' | Identified taxon / cultivar | [Reference](https://www.whiteflowerfarm.com/products/leucanthemum-x-superbum-whoops-a-daisy) |
+| Charming Billy Siberian iris | Iris 'Charming Billy' (Siberian Group) | Identified taxon / cultivar | [Reference](https://www.rhs.org.uk/plants/367367/iris-charming-billy-sib/details) |
+| Golden Irish yew | Taxus baccata Fastigiata Aurea Group | Identified taxon / cultivar | [Reference](https://www.rhs.org.uk/plants/144184/taxus-baccata-fastigiata-aurea-group/details) |
+| Silver Bullet hosta | Hosta 'Silver Bullet' | Identified taxon / cultivar | [Reference](https://www.waltersgardens.com/variety.php?ID=HSSBU) |
+| Fragrant Bouquet hosta | Hosta 'Fragrant Bouquet' | Identified taxon / cultivar | [Reference](https://www.rhs.org.uk/plants/102561/hosta-fragrant-bouquet-v/details) |
+| Northern Exposure coral bells | Heuchera Northern Exposure Group | Representative selection | [Reference](https://plants.ces.ncsu.edu/plants/heuchera-northern-exposuretm-group/common-name/coral-bells/) |
+| Ostrich fern | Matteuccia struthiopteris | Identified taxon / cultivar | [Reference](https://www.rhs.org.uk/plants/10920/matteuccia-struthiopteris/details) |
+| Goblet daffodil | Narcissus 'Goblet' | Identified taxon / cultivar | [Reference](https://www.rhs.org.uk/plants/154301/narcissus-goblet-1/details) |
+| Hicks yew | Taxus × media 'Hicksii' | Identified taxon / cultivar | [Reference](https://dawesarb.arboretumexplorer.org/taxon-2594.aspx) |
+| Moss phlox | Phlox subulata | Representative selection | [Reference](https://www.rhs.org.uk/plants/97337/phlox-subulata/details) |
+| Blue Emerald creeping phlox | Phlox subulata 'Blue Emerald' | Identified taxon / cultivar | [Reference](https://www.waltersgardens.com/variety.php?ID=PHSBE) |
+| Rose Quartz phlox | Phlox 'Rose Quartz' | Identified taxon / cultivar | [Reference](https://www.waltersgardens.com/variety.php?ID=PHSRQ) |
+| Blue fescue | Festuca glauca | Representative selection | [Reference](https://www.rhs.org.uk/plants/7181/festuca-glauca-vill/details) |
+| Purple mountain saxifrage | Saxifraga oppositifolia | Identified taxon / cultivar | [Reference](https://www.rhs.org.uk/plants/16684/saxifraga-oppositifolia-7/details) |
+| Lifelong saxifrage | Saxifraga paniculata | Identified taxon / cultivar | [Reference](https://hortflora.rbg.vic.gov.au/taxon/ad94c1ac-5340-11e7-b82b-005056b0018f) |
+| Frikart's aster | Aster × frikartii | Representative selection | [Reference](https://www.rhs.org.uk/plants/98260/aster-%C3%97-frikartii/details) |
+| Coronation Gold yarrow | Achillea 'Coronation Gold' | Identified taxon / cultivar | [Reference](https://www.rhs.org.uk/plants/95560/achillea-coronation-gold/details) |
+| Garden phlox | Phlox paniculata | Representative selection | [Reference](https://www.rhs.org.uk/plants/12736/phlox-paniculata/details) |
+| Summer Blues delphinium | Delphinium grandiflorum 'Summer Blues' | Identified taxon / cultivar | [Reference](https://www.rhs.org.uk/plants/207803/delphinium-grandiflorum-summer-blues-summer-series/details) |
+| Bleu Aimable tulip | Tulipa 'Bleu Aimable' | Identified taxon / cultivar | [Reference](https://www.rhs.org.uk/plants/51166/tulipa-bleu-aimable-5/details) |
+| Cool Crystal tulip | Tulipa 'Cool Crystal' | Identified taxon / cultivar | [Reference](https://www.farmergracy.co.uk/products/tulip-cool-crystal-bulbs-uk) |
+| Single late tulip | Tulipa (Single Late Group; cultivar unspecified) | Representative selection | [Reference](https://pacificbulbsociety.org/pbswiki/index.php/TulipaHybrids) |
+| Angel Face rose | Rosa 'Angel Face' | Identified taxon / cultivar | [Reference](https://artsnursery.com/products/rosa-angel-face-2790) |
+| Lavender Ice rose | Rosa 'Tan04249' | Identified taxon / cultivar | [Reference](https://knightsroses.com.au/product/lavender-ice/) |
+| Eden climbing rose | Rosa 'Meiviolin' | Identified taxon / cultivar | [Reference](https://starrosesandplants.com/plants/eden-climber/) |
+| Amber Waves coral bells | Heuchera 'Amber Waves' | Identified taxon / cultivar | [Reference](https://www.terranovanurseries.com/product/heuchera-amber-waves/) |
+| Angelina's Teacup stonecrop | Sedum 'Angelina’s Teacup' | Identified taxon / cultivar | [Reference](https://www.rhs.org.uk/plants/505475/sedum-angelinas-teacup/details) |
+| Younique Pink astilbe | Astilbe 'Verspink' | Identified taxon / cultivar | [Reference](https://www.rhs.org.uk/plants/298968/astilbe-younique-pink-verspink-younique-series/details) |
+| Suffruticosa boxwood | Buxus sempervirens 'Suffruticosa' | Identified taxon / cultivar | [Reference](https://www.rhs.org.uk/plants/99372/buxus-sempervirens-suffruticosa/details) |
+| Panicle hydrangea | Hydrangea paniculata | Representative selection | [Reference](https://www.rhs.org.uk/plants/trials-awards/plant-trial-results/hydrangea-paniculata) |
+| Pink peony | Paeonia (pink-flowered selection; species unspecified) | Representative selection | [Reference](https://homegarden.cahnr.uconn.edu/factsheets/peonies/) |
 
 ## Adding a plant
 

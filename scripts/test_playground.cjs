@@ -1,4 +1,4 @@
-/* Browser regression for the sample garden and local photo planner.
+/* Browser regression for the example backyard, photo planner and plant finder.
    Run: node scripts/test_playground.cjs
    Requires Playwright and Chromium (CHROMIUM_PATH may override /usr/bin/chromium).
    Optional: --sample-only, PLAYGROUND_TEST_PORT, PLAYGROUND_TEST_OUTPUT.
@@ -79,39 +79,27 @@ async function sampleRegression(browser, mobile) {
   const errors = []; page.on('pageerror', error => errors.push(error.message));
   await page.goto(origin + '/playground.html');
   await chooseMode(page, 'sample');
-  const canvas = page.locator('#garden-canvas');
-  assert.equal(await page.evaluate(() => window.SampleGarden.getState().armedId), null, 'sample starts with no armed plant');
-  const count = () => page.locator('#your-plants > g').count();
-  await canvas.click(); assert.equal(await count(), 0, 'unarmed garden never plants automatically');
+  await waitFor(page, () => document.querySelector('#backyard-photo').naturalWidth > 1, 'example perspective image loads');
+  assert.equal(await page.evaluate(() => window.PlaygroundEditor.getState().armedId), null, 'example starts with no armed plant');
+  const count = () => countPlants(page);
+  await tapStage(page, mobile); assert.equal(await count(), 0, 'unarmed example never plants automatically');
   await page.locator('.plant-result[data-plant-id="annabelle-hydrangea"]').click();
   assert.equal(await count(), 0, 'library selection only arms the plant');
-  await canvas.scrollIntoViewIfNeeded();
-  const points = await canvas.evaluate(el => {
-    const m = el.getScreenCTM();
-    return [300, 450, 640].map(x => ({ x: m.a * x + m.c * 350 + m.e, y: m.b * x + m.d * 350 + m.f }));
-  });
-  if (mobile) await page.touchscreen.tap(points[1].x, points[1].y);
-  else await page.mouse.click(points[1].x, points[1].y);
+  await tapStage(page, mobile);
   assert.equal(await count(), 1);
-  if (!mobile) {
-    await page.mouse.move(points[0].x, points[0].y); await page.mouse.down();
-    await page.mouse.move(points[2].x, points[2].y, { steps: 20 }); await page.mouse.up();
-    assert.ok(await count() > 4, 'desktop trail adds several plants');
-    await page.locator('#undo-garden').click(); assert.equal(await count(), 1);
-  }
-  await page.locator('#reset-garden').click(); assert.equal(await count(), 0);
-  await page.locator('#surprise-garden').click(); assert.equal(await count(), 12);
-  await page.locator('#undo-garden').click(); assert.equal(await count(), 0);
-  await page.locator('#season-toggle').click(); assert.equal(await page.locator('body').getAttribute('data-season'), 'autumn');
-  await page.locator('#light-toggle').click(); assert.equal(await page.locator('body').getAttribute('data-light'), 'dusk');
-  await page.locator('#place-center').click();
-  const sampleState = await page.evaluate(() => window.SampleGarden.getState());
+  const beforeMove = await state(page); await movePlaced(page, mobile, placed(page).first());
+  assert.notDeepEqual(await state(page), beforeMove);
+  await page.locator('#undo-photo').click(); assert.deepEqual(await state(page), beforeMove);
+  await page.locator('#reset-photo').click(); assert.equal(await count(), 0);
+  await page.locator('#undo-photo').click(); assert.deepEqual(await state(page), beforeMove);
+  const sampleState = await state(page), source = await page.locator('#backyard-photo').getAttribute('src');
   await chooseMode(page, 'photo'); await chooseMode(page, 'sample');
-  assert.deepEqual(await page.evaluate(() => window.SampleGarden.getState()), sampleState, 'sample state survives mode switching');
+  assert.deepEqual(await state(page), sampleState, 'example state survives mode switching');
+  assert.equal(await page.locator('#backyard-photo').getAttribute('src'), source);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: path.join(output, `sample-${mobile ? 390 : 1440}.png`), fullPage: true });
   await noOverflow(page); assert.deepEqual(errors, []);
-  results.push({ group: 'sample', device: mobile ? 'touch emulation 390' : 'desktop 1440', actions: mobile ? 'tap plant, undo, reset, surprise, season, daylight' : 'plant, drag trail, undo, reset, surprise, season, daylight', status: 'passed' });
+  results.push({ group: 'example', device: mobile ? 'touch emulation 390' : 'desktop 1440', actions: 'perspective image, select/tap/move, undo, reset/undo, independent mode preservation', status: 'passed' });
   await context.close();
 }
 async function photoRegression(browser, width, height = width < 721 ? 844 : 900) {
@@ -125,7 +113,7 @@ async function photoRegression(browser, width, height = width < 721 ? 844 : 900)
     const request = route.request(), url = new URL(request.url());
     if (watchPhoto && !['blob:', 'data:'].includes(url.protocol)) {
       observedRequests.push({ path: url.pathname, method: request.method(), type: request.resourceType() });
-      const localIllustration = url.origin === origin && request.method() === 'GET' && url.pathname.startsWith('/assets/plants/') && url.pathname.endsWith('.svg') && !url.search;
+      const localIllustration = url.origin === origin && request.method() === 'GET' && (url.pathname.startsWith('/assets/plants/') || url.pathname === '/assets/playground/example-backyard.svg' || url.pathname === '/assets/favicon.svg') && url.pathname.endsWith('.svg') && !url.search;
       if (!localIllustration) {
         forbiddenRequests.push({ url: url.origin + url.pathname, method: request.method(), type: request.resourceType(), bodyBytes: request.postDataBuffer()?.length || 0 });
         return route.abort();
@@ -146,11 +134,17 @@ async function photoRegression(browser, width, height = width < 721 ? 844 : 900)
     assert.match(await page.locator('#backyard-photo').getAttribute('src'), /^blob:/);
   }
   const allResults = await page.locator('.plant-result[data-plant-id]').count();
-  assert.ok(allResults >= 12 && allResults <= 15, 'v1 library contains 12–15 plants');
+  assert.equal(allResults, 66, 'all66 catalog illustrations are available for manual placement');
+  assert.equal(await page.evaluate(() => window.PlaygroundPlants.filter(plant => Array.isArray(plant.care?.light) && plant.care.light.length && plant.care?.maintenance).length), 14, 'only verified plants expose complete care tags');
   await page.locator('#plant-search').fill('hYdRaNgEa');
-  assert.equal(await page.locator('.plant-result[data-plant-id]').count(), 3);
+  assert.ok(await page.locator('.plant-result[data-plant-id]').count() >= 3);
   await page.locator('#plant-search').fill('eChInAcEa');
   assert.equal(await page.locator('.plant-result[data-plant-id="purple-coneflower"]').count(), 1);
+  await page.locator('#plant-search').fill('ENGLAND LAVENDER');
+  assert.equal(await page.locator('.plant-result[data-plant-id="english-lavender"]').count(), 1, 'source-list alias finds English lavender');
+  await page.locator('#plant-search').fill('pLaNtAiN LiLy');
+  assert.equal(await page.locator('.plant-result[data-plant-id="silver-bullet-hosta"]').count(), 1);
+  assert.equal(await page.locator('.plant-result[data-plant-id="fragrant-bouquet-hosta"]').count(), 1);
   await page.locator('#plant-search').fill('no-such-plant-xyz');
   assert.equal(await page.locator('.plant-result[data-plant-id]').count(), 0);
   assert.equal(await page.locator('#plant-empty').isVisible(), true, 'empty searches explain what to try');
@@ -161,7 +155,7 @@ async function photoRegression(browser, width, height = width < 721 ? 844 : 900)
   const photoState = await state(page), photoURL = await page.locator('#backyard-photo').getAttribute('src');
   await chooseMode(page, 'sample');
   await page.locator('.plant-result[data-plant-id="limelight-hydrangea"]').click(); await page.locator('#place-center').click();
-  assert.equal(await page.evaluate(() => window.SampleGarden.getState().count), 1);
+  assert.equal(await page.evaluate(() => window.PlaygroundEditor.getState().count), 1);
   await chooseMode(page, 'photo');
   assert.equal(await page.locator('#backyard-photo').getAttribute('src'), photoURL);
   assert.deepEqual(await state(page), photoState, 'photo composition survives independent sample edits');
@@ -296,6 +290,78 @@ async function portraitRegression(browser, width, height) {
   results.push({ group: 'portrait', viewport: `${width}×${height}`, renderedPhoto: dimensions['#backyard-photo'], status: 'passed' });
   await page.close();
 }
+async function edgeGeometryRegression(browser, width) {
+  const mobile = width < 721;
+  const context = await browser.newContext({ viewport: { width, height: mobile ? 844 : 900 }, isMobile: mobile, hasTouch: mobile, reducedMotion: 'reduce' });
+  const page = currentPage = await context.newPage();
+  await page.goto(origin + '/playground.html'); await chooseMode(page, 'photo');
+  await page.locator('#photo-input').setInputFiles(path.join(fixtures, 'synthetic-backyard.jpg'));
+  await waitFor(page, () => document.querySelector('#backyard-photo').naturalWidth === 1600, 'edge fixture loads');
+  const initialWidth = await page.evaluate(() => window.PlaygroundPlants.find(plant => plant.id === 'annabelle-hydrangea').defaultWidth);
+  await page.locator('.plant-result[data-plant-id="annabelle-hydrangea"]').click();
+  await tapStage(page, mobile, initialWidth / 2, .75);
+  const first = placed(page).first(), stage = page.locator('#photo-stage');
+  let plane = await stage.boundingBox(), box = await first.boundingBox();
+  assert.ok(Math.abs(box.x - plane.x) <= 1.1, 'plant can sit flush against left edge without forced margin');
+  const flushLeft = await state(page);
+  const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const to = { x: plane.x - 18, y: from.y };
+  if (mobile) {
+    const session = await context.newCDPSession(page);
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] });
+    for (let i = 1; i <= 8; i++) await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from.x + (to.x - from.x) * i / 8, y: from.y }] });
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await session.detach();
+  } else {
+    await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(to.x, to.y, { steps: 10 }); await page.mouse.up();
+  }
+  assert.ok((await state(page))[0].x < .002, 'edge anchor can reach zero');
+  box = await first.boundingBox(); plane = await stage.boundingBox();
+  assert.ok(box.x < plane.x && box.x + box.width > plane.x, 'partially clipped plant remains recoverable');
+  assert.equal(await stage.evaluate(element => getComputedStyle(element).overflow), 'hidden', 'plants are clipped to the photo');
+  await page.locator('#undo-photo').click(); assert.deepEqual(await state(page), flushLeft, 'edge drag undo restores flush placement');
+  await first.click(); await page.locator('#plant-size').focus(); await page.keyboard.press('End');
+  const expanded = await state(page); assert.ok(expanded[0].width > flushLeft[0].width);
+  assert.equal(expanded[0].x, flushLeft[0].x, 'resizing preserves anchor instead of pushing plant inward');
+  await page.locator('#undo-photo').click(); assert.deepEqual(await state(page), flushLeft, 'resize undo restores edge geometry');
+  await page.locator('.plant-result[data-plant-id="annabelle-hydrangea"]').click();
+  await tapStage(page, mobile, 1 - initialWidth / 2, .75);
+  const right = placed(page).last(); box = await right.boundingBox(); plane = await stage.boundingBox();
+  assert.ok(Math.abs(box.x + box.width - plane.x - plane.width) <= 1.1, 'plant can sit flush against right edge');
+  const beforeResize = await state(page);
+  await page.setViewportSize({ width: mobile ? 320 : 900, height: 844 });
+  assert.deepEqual(await state(page), beforeResize, 'edge anchors and scale survive viewport resize');
+  box = await right.boundingBox(); plane = await stage.boundingBox();
+  assert.ok(Math.abs(box.x + box.width - plane.x - plane.width) <= 1.1);
+  await noOverflow(page);
+  await page.setViewportSize({ width, height: mobile ? 844 : 900 }); await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: path.join(output, `edges-${width}.png`), fullPage: true });
+  results.push({ group: 'edge geometry', viewport: width, cases: 'flush left/right, pointer clipping, recoverable anchor, drag/resize undo, normalized viewport resize', status: 'passed' });
+  await context.close();
+}
+async function guideRegression(browser, width) {
+  const page = currentPage = await browser.newPage({ viewport: { width, height: width < 721 ? 844 : 900 }, reducedMotion: 'reduce' });
+  await page.goto(origin + '/playground.html');
+  const video = page.locator('#guide-video'), dialog = page.locator('#guide-dialog');
+  assert.equal(await video.evaluate(element => element.paused), true, 'guide never plays on page entry');
+  assert.equal(await video.getAttribute('autoplay'), null);
+  assert.equal(await video.evaluate(element => element.controls), true);
+  await page.locator('#guide-open').click();
+  assert.equal(await dialog.isVisible(), true);
+  await waitFor(page, () => document.querySelector('#guide-video').currentTime > .2, 'guide plays after explicit Watch click');
+  const duration = await video.evaluate(element => element.duration);
+  assert.ok(duration >= 25 && duration <= 35, 'walkthrough is approximately30seconds');
+  const box = await dialog.boundingBox(); assert.ok(box.x >= 0 && box.x + box.width <= width + .5, 'guide dialog fits screen');
+  await page.locator('#guide-close').click();
+  await waitFor(page, () => document.querySelector('#guide-video').paused && document.querySelector('#guide-video').currentTime === 0, 'native close event pauses and resets guide');
+  assert.equal(await dialog.isVisible(), false); assert.equal(await video.evaluate(element => element.paused), true);
+  assert.equal(await video.evaluate(element => element.currentTime), 0);
+  await page.locator('#guide-open').click(); await page.keyboard.press('Escape');
+  await waitFor(page, () => !document.querySelector('#guide-dialog').open && document.querySelector('#guide-video').paused, 'Escape closes and pauses guide');
+  assert.equal(await dialog.isVisible(), false); assert.equal(await video.evaluate(element => element.paused), true);
+  await noOverflow(page);
+  results.push({ group: 'walkthrough', viewport: width, duration, cases: 'no entry autoplay, explicit play, native controls, close/Esc pause and reset, responsive dialog', status: 'passed' });
+  await page.close();
+}
 const preferences = page => page.locator('#recommend-constraints dl > div').evaluateAll(rows => Object.fromEntries(rows.map(row => [row.querySelector('dt').textContent, row.querySelector('dd').textContent])));
 async function askFinder(page, message) {
   const previous = await page.locator('#recommend-messages .is-assistant').count();
@@ -311,7 +377,7 @@ async function recommendationRegression(browser, width) {
   page.on('pageerror', error => errors.push(error.message));
   await context.route('**/*', route => {
     const req = route.request(), url = new URL(req.url());
-    if (monitor && !['blob:', 'data:'].includes(url.protocol) && !(url.origin === origin && req.method() === 'GET' && url.pathname.startsWith('/assets/plants/'))) {
+    if (monitor && !['blob:', 'data:'].includes(url.protocol) && !(url.origin === origin && req.method() === 'GET' && (url.pathname.startsWith('/assets/plants/') || url.pathname === '/assets/playground/example-backyard.svg' || url.pathname === '/assets/favicon.svg') && !url.search)) {
       unexpectedRequests.push({ path: url.pathname, method: req.method() }); return route.abort();
     }
     return route.continue();
@@ -328,10 +394,10 @@ async function recommendationRegression(browser, width) {
   assert.equal(await page.evaluate(ids => ids.every(id => { const plant = window.PlaygroundPlants.find(item => item.id === id); return plant && plant.care.light.includes('full-sun') && plant.care.maintenance === 'low'; }), ids), true, 'recommendations use only matching catalog entries');
   const firstId = ids[0];
   await page.locator(`[data-recommend-add="${firstId}"]`).click();
-  assert.equal(await page.evaluate(() => window.SampleGarden.getState().count), 0, 'sample Add arms without insertion');
-  assert.equal(await page.evaluate(() => window.SampleGarden.getState().armedId), firstId);
-  await page.locator('#place-center').click(); assert.equal(await page.evaluate(() => window.SampleGarden.getState().count), 1);
-  await page.locator('#undo-garden').click(); assert.equal(await page.evaluate(() => window.SampleGarden.getState().count), 0);
+  assert.equal(await page.evaluate(() => window.PlaygroundEditor.getState().count), 0, 'example Add arms without insertion');
+  assert.equal(await page.evaluate(() => window.PlaygroundEditor.getState().armedId), firstId);
+  await page.locator('#place-center').click(); assert.equal(await page.evaluate(() => window.PlaygroundEditor.getState().count), 1);
+  await page.locator('#undo-photo').click(); assert.equal(await page.evaluate(() => window.PlaygroundEditor.getState().count), 0);
   await chooseMode(page, 'photo');
   await page.locator(`[data-recommend-add="${firstId}"]`).click();
   assert.equal(await countPlants(page), 0, 'photo Add arms without insertion');
@@ -431,6 +497,8 @@ async function adapterRegression(browser) {
     if (!process.argv.includes('--sample-only')) {
       for (const [width, height] of [[1440, 900], [1366, 768], [390, 844], [320, 568]]) await photoRegression(browser, width, height);
       await portraitRegression(browser, 1440, 900); await portraitRegression(browser, 1366, 768);
+      await edgeGeometryRegression(browser, 1440); await edgeGeometryRegression(browser, 390);
+      await guideRegression(browser, 1440); await guideRegression(browser, 390);
       for (const width of [1440, 390, 320]) await recommendationRegression(browser, width);
       await adapterRegression(browser);
       await portfolioRegression(browser);

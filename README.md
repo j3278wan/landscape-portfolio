@@ -1,88 +1,101 @@
 # Jessie Wang — Landscape Portfolio
 
-A personal landscape design portfolio built with HTML, CSS, and JavaScript.
+A landscape design portfolio built with HTML, CSS and plain JavaScript.
 
-[View the website](https://j3278wan.github.io/landscape-portfolio/) · [Previous link](https://jessie-wang-landscape-preview.dyeddrum8.chatgpt.site/)
+[Published website — earlier version](https://j3278wan.github.io/landscape-portfolio/) · [Previous preview](https://jessie-wang-landscape-preview.dyeddrum8.chatgpt.site/)
 
-## Run locally
+## Preview this version
 
-Download and unzip this repository, then open `dist/index.html` in your browser. Keep the `dist` folder intact so all pages and images load correctly.
+This work is on **`feature/playground-studio-recommendations`**, an unpublished
+review branch. It has not been merged into `main` or deployed. The public links
+above do not show these new changes. GitHub Pages publishes `main`.
 
-For the Playground review, run this from the repository folder:
+From the repository folder:
 
 ```sh
-python3 -m http.server 3000 --directory dist
+python3 -m http.server 3000 --bind 127.0.0.1 --directory dist
 ```
 
-Open **http://localhost:3000/playground.html**. No build step or backend is needed
-for manual planting or the default recommendation demo.
+Open **http://localhost:3000/index.html** to see the new homepage, then select
+**Playground**. You can also open `dist/index.html` directly; keep the `dist` folder
+intact. Manual planting and the default finder Demo need no backend or build step.
 
-## Playground review branch
+To make a downloadable review package:
 
-`feature/playground-studio-recommendations` is an unpublished review branch based
-on the earlier local-photo Playground. It has not been merged into `main`.
-The GitHub Pages workflow deploys `main`; building a preview does not deploy it.
+```sh
+python3 scripts/build_playground_preview.py
+```
 
-- One searchable plant library serves the sample garden and local backyard photos.
-- The photo canvas fits its original aspect ratio within a compact editing area.
-- Placement, resize, removal and undo remain under the user's control.
-- Photos stay in browser memory, including when text recommendations are enabled.
+Unzip **`build/portfolio-studio-preview.zip`** and open **`index.html`**. Keep it
+beside `playground.html`. Both pages embed their required assets, including the
+guide video. **Back to portfolio** returns to this local preview homepage;
+project, About and Contact links open the existing published portfolio. The zip
+also includes a synthetic test photo and attribution. Building it does not deploy.
+
+## What changed
+
+- The homepage has interactive **white JESSIE WANG particles** and a larger Playground
+  entrance with “Design your own garden.” The supplied React Bits ParticleText
+  effect is adapted to plain JavaScript; there is no React runtime.
+- **Example backyard** is a fictional perspective illustration. It uses the same
+  editor as **Use my backyard photo**, with independent layouts and undo histories.
+- **Watch 30s guide** demonstrates the actual interface: choose a photo, search,
+  place, drag, resize, undo and reset. It plays on request and has text alternatives.
+- The searchable library contains **66 plants**: 14 existing entries plus 52
+  deduplicated additions transcribed from the supplied screenshots. New SVGs are
+  original illustrations informed by researched naming and visual references.
+- Tightly fitted SVG bounds and a contour highlight replace the oversized
+  selection box. Plants can overlap the canvas edges while remaining recoverable.
+- Personal photos remain in browser memory. Placement, resizing, removal and undo
+  stay under the user's control.
+
+See [the Playground guide](docs/playground.md), [plant names and sources](docs/plant-catalog.md)
+and [example/video/particle attribution](docs/example-backyard.md).
 
 ## What the plant finder does
 
-The default is **Demo — local rules, not live AI**. It recognizes a limited set of
-English/Chinese expressions and runs without a network connection. The optional
-live mode uses a server-side model adapter to extract light, care preference,
-quantity and region from typed messages. Neither mode reads the photo or generates
-a layout. A region is remembered as text, not treated as verified climate suitability.
+The default is **Demo — local rules, not live AI**. It understands a limited set
+of English/Chinese expressions and matches local care tags. Only the original
+**14 plants have verified care metadata**; the 52 additions are available for
+manual planting but excluded from care recommendations until reviewed.
 
-The responsibilities are deliberately separated:
+The optional server adapter extracts light, care preference, quantity and region
+from text. JavaScript validates the fields and matches catalog entries; the model
+cannot introduce plants or edit a canvas. A region is remembered as text, not
+verified climate suitability. **Add to canvas** selects a plant; the user chooses
+its position. Neither mode analyzes photos or generates a layout.
 
-1. **Text interpretation:** extract stated preferences, preserve earlier answers,
-   and ask about missing light. Model output is treated as untrusted input.
-2. **Ordinary JavaScript:** validate allowed fields and values, filter the local
-   catalog's source-backed care tags, and build reasons from those tags. Unknown
-   attributes do not count as matches; at most three catalog plants are shown.
-3. **The user:** choose whether to relax a filter and whether to add a suggested
-   plant. **Add to canvas** selects a plant; the user then chooses its position.
-   Recommendations never directly modify either canvas.
-
-The API key belongs only in the optional server's environment, never in `dist/`
-or Git. No live model or paid service is configured on this branch. See
-[AI setup and limitations](docs/ai-recommendations.md) and
-[plant sources and tag rules](docs/plant-catalog.md).
+No model, API key or paid service is configured. Keys belong only in the optional
+server's environment. See [AI setup, tests and limitations](docs/ai-recommendations.md)
+for deliberate local opt-in; GitHub Pages cannot run that Node adapter.
 
 ## Files to inspect
 
 | Files | Purpose |
 | --- | --- |
-| `dist/playground.html`, `dist/playground/photo-editor.css` | Shared compact workspace, search and controls |
-| `dist/playground/photo-editor.js` | Local photos, normalized plant positions, editing and mode routing |
-| `dist/garden.js` | Sample scene, shared plant artwork, atmosphere and return animation |
-| `dist/playground/plant-catalog.js`, `dist/assets/plants/` | Local plants, care evidence and original SVG illustrations |
-| `dist/playground/recommendation-*.js`, `recommender.js`, `recommendation.css` | Extraction validation, catalog matching, configuration and recommendation UI |
-| `server/` | Optional text-only model adapter; excluded from the static deployment |
-| `dist/index.html`, `dist/home.css` | Larger Playground entrance and explanatory subtitle |
-| `scripts/test_playground.cjs`, `tests/` | Browser regression and synthetic backyard fixtures |
+| `dist/index.html`, `dist/home.css`, `dist/home.js` | Homepage copy, layout, Playground entrance and white JESSIE WANG particles |
+| `dist/playground.html` | Editor structure, mode buttons, library and video dialog |
+| `dist/playground/photo-editor.js`, `photo-editor.css` | Shared editor, independent sessions, local photos, placement and responsive controls |
+| `dist/playground/studio-guide.js`, `studio-guide.css` | Video dialog, pause/close behavior and return transition |
+| `dist/playground/plant-catalog.js`, `dist/assets/plants/` | All 66 names, SVGs, naming references and verified care metadata |
+| `dist/assets/playground/` | Original example backyard, walkthrough video and poster |
+| `dist/playground/recommendation-*.js`, `recommender.js`, `recommendation.css` | Finder configuration, validation, matching and UI |
+| `server/` | Optional text-only model adapter; not part of the static deployment |
+| `scripts/record_playground_demo.cjs` | Records the actual local UI and produces the guide video/poster |
+| `scripts/build_playground_preview.py` | Packages the unpublished Home + Playground review |
+| `scripts/test_playground.cjs`, `tests/` | Browser regression, Node tests and synthetic photo fixtures |
 
-More editing details are in [the Playground guide](docs/playground.md).
+The old `dist/garden.js` overhead-scene code is not loaded by the current
+Playground. The shared editor now owns both visible modes.
 
-## Verification and remaining limits
+## Check and edit
 
-Checks run for this review branch:
+Verified for this review: **17 Chromium regression groups**, **29 Node tests** and
+**4 preview-builder tests** passed. Local checks covered **8 HTML pages, 165
+references and 31 images**. See [the Playground verification notes](docs/playground.md#verification-and-publishing-boundary)
+for the tested flows and limits.
 
-- **29 Node tests passed:** preference extraction, follow-up state, missing light,
-  no matches, explicit filter changes, catalog validation, and the optional adapter's
-  request, credential, timeout and error boundaries. Provider responses were mocked.
-- **13 browser regression groups passed** in Chromium at 1440×900, 1366×768,
-  390×844 and 320×568, including touch emulation. Covered the sample garden;
-  JPG/PNG/WebP selection; search; desktop drag/drop and phone tap placement; move,
-  resize, undo, reset, replace/remove photo; recommendation confirmation; and
-  portfolio navigation. Landscape and portrait fixtures preserved their aspect ratios.
-- A separate simulated page-restoration check passed while a text request was
-  pending. Photo and Demo flows made no unexpected network requests; the mocked
-  adapter received only typed messages and conversation history.
-- Local links and the static build passed. Preview-inliner tests passed **4/4**.
+Run checks from the repository root:
 
 ```sh
 node --test tests/recommendation-core.test.cjs tests/recommendation-server.test.cjs
@@ -92,19 +105,11 @@ python3 scripts/test_build_preview.py
 python3 scripts/build_public.py
 ```
 
-Browser tests require Playwright and Chromium; see [test setup](docs/ai-recommendations.md#modules-and-tests).
-Only synthetic backyard images were used. Real phones, Safari, real browser
-back/forward-cache restoration and a live model provider have **not** been verified.
-The library remains at **14 plants with sourced care tags**: the supplied expanded
-plant list has not yet been imported because its PDF could not be transferred.
-A readable CSV or XLSX is needed to complete that expansion.
+Browser tests need Playwright and Chromium. They use local fixtures, desktop and
+touch emulation, and mocked adapter responses. A real model provider, physical
+phones and Safari are not verified by these tests. See [test setup](docs/ai-recommendations.md#modules-and-tests).
 
-## Downloadable preview
-
-```sh
-python3 scripts/build_playground_preview.py
-```
-
-Unzip `build/playground-studio-preview.zip` and open its HTML file. It includes a
-synthetic backyard image for testing. The sample garden and local demo work without
-publishing the branch or connecting a real model.
+For a first edit, change the homepage subtitle in `dist/index.html`, adjust its
+spacing in `dist/home.css`, or change the `text: 'JESSIE WANG'` particle setting in
+`dist/home.js`. Reload the local preview after each change. Adding plants and
+recording a new guide are covered in [the Playground guide](docs/playground.md).
