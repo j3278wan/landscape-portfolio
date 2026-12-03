@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1440" viewBox="0 0 1024 1440">
+  <title>Jessie Wang — Landscape and design</title>
+  <rect width="1024" height="1440" fill="#e6eadb"/>
+  <rect x="56" y="56" width="912" height="1328" rx="16" fill="none" stroke="#abb99a" stroke-width="2"/>
+  <path d="M56 1040H968" stroke="#abb99a" stroke-width="2"/>
+  <g transform="translate(306 245) scale(3.35)" fill="none" stroke="#173b2b" stroke-width="5" stroke-linecap="square" stroke-linejoin="round">
+    <path d="M22 25H61V70C61 88 51 96 37 96C23 96 16 87 16 75"/>
+    <path d="M43 25L59 90L78 49L94 90L109 25"/>
+  </g>
+  <g fill="#173b2b" text-anchor="middle">
+    <text x="512" y="775" font-family="Georgia,serif" font-size="83">Jessie Wang</text>
+    <text x="512" y="844" font-family="Arial,sans-serif" font-size="24" letter-spacing="6">LANDSCAPE &amp; DESIGN</text>
+    <text x="512" y="1144" font-family="Arial,sans-serif" font-size="27" letter-spacing="2">MANAGEMENT ENGINEERING</text>
+    <text x="512" y="1205" font-family="Arial,sans-serif" font-size="25">University of Waterloo</text>
+  </g>
+  <path d="M474 1290H550" stroke="#173b2b" stroke-width="3"/>
+</svg>

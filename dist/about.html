@@ -10,7 +10,10 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="profile.css">
   <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="about-lanyard.css">
   <script src="script.js" defer></script>
+  <script src="vendor/lanyard.js" defer></script>
+  <script src="about-lanyard.js" defer></script>
 </head>
 <body class="profile-page about-page">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -25,15 +28,23 @@
     <section class="profile-intro" aria-labelledby="about-title">
       <div class="profile-heading">
         <h1 id="about-title">About</h1>
-        <figure class="about-portrait">
-          <img src="assets/about/jessie-polaroids.webp" width="3024" height="4032" alt="Two Polaroid photos held outdoors, including a solo portrait of Jessie Wang.">
+        <figure class="about-portrait about-lanyard">
+          <div class="lanyard-stage" id="portrait-lanyard">
+            <img class="portrait-fallback" id="portrait-front" src="assets/about/jessie-graduation.png" width="970" height="1270" alt="Jessie Wang in her graduation cap and gown, holding a bouquet of flowers.">
+            <img id="portrait-back" src="assets/about/lanyard-back.svg" width="1024" height="1440" alt="" hidden>
+          </div>
+          <figcaption class="portrait-caption" hidden>
+            <span id="portrait-hint">Drag to swing. Tap to turn.</span>
+            <span class="portrait-actions">
+              <button id="portrait-flip" type="button" aria-controls="portrait-lanyard">Flip card <span aria-hidden="true">↻</span></button>
+              <button id="portrait-reset" type="button" aria-controls="portrait-lanyard">Reset</button>
+            </span>
+          </figcaption>
         </figure>
       </div>
       <div class="profile-biography">
-        <p class="profile-lead">I’m Jessie Wang. I design garden layouts, planting schemes and outdoor living spaces.</p>
-        <p>My background is in Management Engineering at the University of Waterloo. I use sketches, 3D models and planting plans to develop and communicate design ideas.</p>
-        <p class="profile-learning">I’m also learning front-end development by building this portfolio.</p>
-        <div class="profile-tools" aria-label="Design tools"><span>Procreate</span><span>SketchUp</span><span>Enscape</span><span>AutoCAD</span></div>
+        <p class="profile-lead">Hi, I’m Jessie Wang, a first-year Management Engineering co-op student at the University of Waterloo. I‘m learning Python at school and selflearning HTML, CSS, and SQL.</p>
+        <p>this website is a portfolio for my previous designs on gardens and outdoor spaces using SketchUp and Enscape. Here you’ll find some of my landscape projects and Planting Playground i recently built, where you can try out different plant arrangements on a backyard photo.</p>
         <a class="profile-text-link" href="index.html">View projects <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none"><path d="M4 16 16 4M4 4h12v12" stroke="currentColor" stroke-width="1.2"/></svg></a>
       </div>
     </section>

@@ -1,0 +1,43 @@
+/* The optional walkthrough is independent of the planting canvas layout. */
+.playground-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:12px; }
+.photo-button.guide-trigger { display:inline-flex; align-items:center; justify-content:flex-start; gap:12px; min-height:62px; padding:10px 17px 10px 12px; border:1px solid #e0ebc9; border-radius:12px; background:#e0ebc9; color:#143124; box-shadow:0 4px 18px #03140d30; text-align:left; white-space:nowrap; }
+.photo-button.guide-trigger:hover { background:#f2f6e8; border-color:#f2f6e8; color:#10291c; }
+.guide-play { display:grid; place-items:center; width:36px; height:36px; flex-shrink:0; border-radius:50%; background:#183d2b; color:#f1f5e9; }
+.guide-play svg { margin-left:-2px; }
+.guide-trigger-copy { display:grid; gap:4px; }
+.guide-trigger-copy strong { font-size:14px; font-weight:600; letter-spacing:-.015em; }
+.guide-trigger-copy > span { font-size:10px; color:#36513c; }
+.photo-button.guide-trigger:focus-visible,.photo-button.surprise-trigger:focus-visible { outline:2px solid #edf4d7; outline-offset:4px; }
+.photo-button.surprise-trigger { display:inline-flex; align-items:center; gap:9px; padding:7px 13px; min-height:44px; border:1px solid #99b47c; border-radius:9px; background:#284d35; color:#f0f4e5; text-align:left; }
+.photo-button.surprise-trigger:hover:not(:disabled) { background:#355f40; border-color:#d5e7b6; }
+.surprise-icon { font-size:23px; color:#e0edb9; line-height:1; }
+.surprise-trigger strong { display:block; font-size:12px; font-weight:600; }
+.surprise-trigger small { display:block; margin-top:3px; font-size:9px; color:#d1dfc5; }
+.surprise-trigger[hidden] { display:none; }
+.guide-is-open { overflow:hidden; }
+.studio-guide { width:min(900px,94vw); max-width:94vw; max-height:92dvh; overflow:auto; padding:24px; border:1px solid #667d67; border-radius:14px; background:#102c20; color:#edf0e4; scrollbar-width:thin; }
+.studio-guide::backdrop { background:rgb(3 17 11 / 82%); }
+.studio-guide-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:22px; }
+.guide-eyebrow { margin:0 0 8px; color:#bbcbb5; font:10px/1.5 var(--sans); letter-spacing:.13em; text-transform:uppercase; }
+.studio-guide h2 { margin:0; font:400 clamp(25px,3vw,35px)/1.12 var(--serif); letter-spacing:-.025em; }
+.guide-close { flex-shrink:0; min-height:44px; padding-inline:15px; }
+.guide-close > span { margin-left:8px; font-size:18px; }
+.guide-description { margin:13px 0 18px; max-width:650px; color:#c5d2be; font:12px/1.6 var(--sans); }
+.guide-video { display:block; width:100%; max-height:54dvh; height:auto; object-fit:contain; background:#071c13; border:1px solid #405a45; border-radius:7px; }
+.guide-video-error { margin:12px 0; padding:12px; border:1px solid #7d8f6e; color:#e7ecd8; font:12px/1.6 var(--sans); }
+.guide-steps { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 30px; list-style:decimal; padding-left:22px; margin:24px 0 18px; font:12px/1.5 var(--sans); }
+.guide-steps li { padding-left:4px; }
+.guide-steps li::marker { color:#dbe7c9; }
+.guide-steps strong { display:block; margin-bottom:5px; font-weight:600; }
+.guide-steps span { display:block; color:#bfceba; }
+.guide-footnote { margin:0; padding-top:14px; border-top:1px solid #405a45; color:#bbcbb5; font:10px/1.6 var(--sans); }
+.studio-guide :focus-visible { outline:2px solid #e0ebc8; outline-offset:4px; }
+@media (max-width:760px) {
+  .playground-actions { justify-content:flex-start; gap:12px; margin-top:14px; }
+  .photo-button.guide-trigger { width:100%; min-height:64px; }
+  .playground-actions .mode-buttons { margin-top:0; }
+  .studio-guide { padding:17px; max-height:94dvh; }
+  .studio-guide-heading { gap:12px; }
+  .studio-guide h2 { font-size:25px; }
+  .guide-steps { grid-template-columns:1fr; gap:15px; }
+}

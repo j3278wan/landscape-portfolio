@@ -1,0 +1,1102 @@
+{
+  "source": "User-supplied screenshots; parent agent transcribed visible name rows. Repeated rows deduplicated.",
+  "existingMatches": [
+    {
+      "sheetName": "Black-Eyed Susan / Rudbeckia",
+      "catalogId": "black-eyed-susan",
+      "note": "Generic sheet row uses existing representative Goldsturm asset; cultivar is not asserted by screenshot."
+    }
+  ],
+  "plants": [
+    {
+      "id": "english-lavender",
+      "commonName": "English lavender",
+      "botanicalName": "Lavandula angustifolia",
+      "habit": "lavender",
+      "visualNotes": "Purple flower spikes above a grey-green mound",
+      "referenceUrls": [
+        "https://www.rhs.org.uk/plants/91398/lavandula-angustifolia/details"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Lavandula angustifolia",
+          "url": "https://www.rhs.org.uk/plants/91398/lavandula-angustifolia/details",
+          "note": "English lavender normalized from the common name; no cultivar supplied."
+        }
+      ],
+      "aliases": [
+        "England Lavender"
+      ]
+    },
+    {
+      "id": "all-gold-hakone-grass",
+      "commonName": "All Gold Japanese forest grass",
+      "botanicalName": "Hakonechloa macra 'All Gold'",
+      "habit": "grass",
+      "visualNotes": "Low arching golden-yellow cascading blades",
+      "referenceUrls": [
+        "https://www.rhs.org.uk/plants/198566/hakonechloa-macra-all-gold/details"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Hakonechloa macra 'All Gold'",
+          "url": "https://www.rhs.org.uk/plants/198566/hakonechloa-macra-all-gold/details",
+          "note": "All Golden normalized to the recognized cultivar All Gold."
+        }
+      ],
+      "aliases": [
+        "Hakone Grass All Golden",
+        "Hakone grass"
+      ]
+    },
+    {
+      "id": "green-gem-boxwood",
+      "commonName": "Green Gem boxwood",
+      "botanicalName": "Buxus 'Green Gem'",
+      "habit": "round-evergreen",
+      "visualNotes": "Compact dense rounded small dark green leaves",
+      "referenceUrls": [
+        "https://plants.ces.ncsu.edu/plants/buxus-green-gem/"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Buxus 'Green Gem'",
+          "url": "https://plants.ces.ncsu.edu/plants/buxus-green-gem/",
+          "note": "Hybrid cultivar retained at genus level; the screenshot species B. microphylla is not asserted."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "green-mountain-boxwood",
+      "commonName": "Green Mountain boxwood",
+      "botanicalName": "Buxus 'Green Mountain'",
+      "habit": "conical-evergreen",
+      "visualNotes": "Upright pyramidal small green leaves",
+      "referenceUrls": [
+        "https://plants.ces.ncsu.edu/plants/buxus-green-mountain/"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Buxus 'Green Mountain'",
+          "url": "https://plants.ces.ncsu.edu/plants/buxus-green-mountain/",
+          "note": "Verified hybrid cultivar; upright pyramidal habit."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "blue-globe-spruce",
+      "commonName": "Blue globe spruce",
+      "botanicalName": "Picea pungens 'Glauca Globosa'",
+      "habit": "round-conifer",
+      "visualNotes": "Broad squat globe of silvery blue needles",
+      "referenceUrls": [
+        "https://www.rhs.org.uk/plants/91537/picea-pungens-glauca-group-globosa/details"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Picea pungens 'Glauca Globosa'",
+          "url": "https://www.rhs.org.uk/plants/91537/picea-pungens-glauca-group-globosa/details",
+          "note": "RHS styles this cultivar Picea pungens (Glauca Group) Globosa; Glauca Globosa is its common trade spelling."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "standard-blue-globe-spruce",
+      "commonName": "Blue globe spruce — standard",
+      "botanicalName": "Picea pungens 'Glauca Globosa' (standard form)",
+      "habit": "standard-conifer",
+      "visualNotes": "Single bare trunk with blue needle globe canopy",
+      "referenceUrls": [
+        "https://www.loennursery.com/collections/on-sale/products/pca-pn-glb"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.22,
+      "referenceSources": [
+        {
+          "title": "Picea pungens 'Glauca Globosa' (standard form)",
+          "url": "https://www.loennursery.com/collections/on-sale/products/pca-pn-glb",
+          "note": "The same blue globe cultivar trained/grafted as a standard; retained as a distinct visual form, not a different species."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "lets-dance-diva-hydrangea",
+      "commonName": "Let's Dance Diva hydrangea",
+      "botanicalName": "Hydrangea macrophylla 'SMHMLDD'",
+      "habit": "lacecap-hydrangea",
+      "visualNotes": "Pink-lilac large outer sterile florets around small fertile cluster",
+      "referenceUrls": [
+        "https://plantfinder.mobot.org/PlantFinderDetails.aspx?isprofile=0&pt=4&taxonid=366288&z=6"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.2,
+      "referenceSources": [
+        {
+          "title": "Hydrangea macrophylla 'SMHMLDD'",
+          "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?isprofile=0&pt=4&taxonid=366288&z=6",
+          "note": "Lets Dance Diva is the trade name for SMHMLDD; lacecap cultivar."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "incrediball-hydrangea",
+      "commonName": "Incrediball hydrangea",
+      "botanicalName": "Hydrangea arborescens 'Abetwo'",
+      "habit": "mophead-hydrangea",
+      "visualNotes": "Very large white-to-lime round flower heads",
+      "referenceUrls": [
+        "https://www.avknursery.com/product/incrediballr-hydrangea"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.22,
+      "referenceSources": [
+        {
+          "title": "Hydrangea arborescens 'Abetwo'",
+          "url": "https://www.avknursery.com/product/incrediballr-hydrangea",
+          "note": "Incrediball is the trade name for Abetwo; large white ball-shaped inflorescences."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "lets-dance-sky-view-hydrangea",
+      "commonName": "Let's Dance Sky View hydrangea",
+      "botanicalName": "Hydrangea macrophylla × serrata 'SMNHSME'",
+      "habit": "mophead-hydrangea",
+      "visualNotes": "Large sky-blue flower heads on leafy shrub",
+      "referenceUrls": [
+        "https://springmeadownursery.com/plantfinder/lets-dance-sky-view/"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.22,
+      "referenceSources": [
+        {
+          "title": "Hydrangea macrophylla × serrata 'SMNHSME'",
+          "url": "https://springmeadownursery.com/plantfinder/lets-dance-sky-view/",
+          "note": "Breeder page identifies cultivar and blue flowers opening with green eyes."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "endless-summer-hydrangea",
+      "commonName": "Endless Summer hydrangea",
+      "botanicalName": "Hydrangea macrophylla (Endless Summer series; cultivar unspecified)",
+      "habit": "mophead-hydrangea",
+      "visualNotes": "Representative blue-pink mophead shrub; not a named cultivar claim",
+      "referenceUrls": [
+        "https://endlesssummerhydrangeas.com/product/the-original-reblooming-hydrangea/"
+      ],
+      "taxonomyStatus": "representative-selection",
+      "defaultWidth": 0.22,
+      "referenceSources": [
+        {
+          "title": "Hydrangea macrophylla (Endless Summer series; cultivar unspecified)",
+          "url": "https://endlesssummerhydrangeas.com/product/the-original-reblooming-hydrangea/",
+          "note": "The brand includes named cultivars; the reference shows The Original Bailmer, but the sheet does not specify The Original, so that cultivar is not assigned."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "eternity-hydrangea",
+      "commonName": "Eternity hydrangea",
+      "botanicalName": "Hydrangea macrophylla 'Youmetwo'",
+      "habit": "double-hydrangea",
+      "visualNotes": "Double pink-lilac star-like florets in rounded heads",
+      "referenceUrls": [
+        "https://www.rhs.org.uk/plants/243634/hydrangea-macrophylla-youmetwo/details"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.22,
+      "referenceSources": [
+        {
+          "title": "Hydrangea macrophylla 'Youmetwo'",
+          "url": "https://www.rhs.org.uk/plants/243634/hydrangea-macrophylla-youmetwo/details",
+          "note": "RHS records Eternity as Youmetwo, not Youmeone/Forever; double-flowered mophead."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "big-daddy-hydrangea",
+      "commonName": "Big Daddy hydrangea",
+      "botanicalName": "Hydrangea macrophylla 'Big Daddy'",
+      "habit": "mophead-hydrangea",
+      "visualNotes": "Big blue rounded flower heads, large green leaves",
+      "referenceUrls": [
+        "https://rountreenurseryandsupply.com/plant-name/Hydrangea-macrophylla-Big-Daddy"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.22,
+      "referenceSources": [
+        {
+          "title": "Hydrangea macrophylla 'Big Daddy'",
+          "url": "https://rountreenurseryandsupply.com/plant-name/Hydrangea-macrophylla-Big-Daddy",
+          "note": "Named cultivar confirmed on nursery reference page with plant images."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "zorro-hydrangea",
+      "commonName": "Zorro hydrangea",
+      "botanicalName": "Hydrangea macrophylla 'Zorro'",
+      "habit": "lacecap-hydrangea",
+      "visualNotes": "Blue lacecaps above conspicuously dark stems",
+      "referenceUrls": [
+        "https://www.rhs.org.uk/plants/229063/hydrangea-macrophylla-zorro-l/details"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.2,
+      "referenceSources": [
+        {
+          "title": "Hydrangea macrophylla 'Zorro'",
+          "url": "https://www.rhs.org.uk/plants/229063/hydrangea-macrophylla-zorro-l/details",
+          "note": "Named lacecap cultivar confirmed by RHS."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "tiny-tuff-stuff-hydrangea",
+      "commonName": "Tiny Tuff Stuff hydrangea",
+      "botanicalName": "Hydrangea serrata 'MAKD'",
+      "habit": "lacecap-hydrangea",
+      "visualNotes": "Small low shrub with delicate pale blue/lavender lacecaps",
+      "referenceUrls": [
+        "https://active.inspection.gc.ca/english/plaveg/pbrpov/cropreport/hydr/app00008900e.shtml?wbdisable=false",
+        "https://hydrangea.com/products/tiny-tuff-stuff-mountain-hydrangea"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.2,
+      "referenceSources": [
+        {
+          "title": "Hydrangea serrata 'MAKD'",
+          "url": "https://active.inspection.gc.ca/english/plaveg/pbrpov/cropreport/hydr/app00008900e.shtml?wbdisable=false",
+          "note": "Canadian plant breeders rights record maps trade name to MAKD and describes small habit and double sterile lacecap flowers."
+        },
+        {
+          "title": "Tiny Tuff Stuff photo reference",
+          "url": "https://hydrangea.com/products/tiny-tuff-stuff-mountain-hydrangea",
+          "note": "Photo search reference for the low shrub and pale lacecap clusters; image not downloaded or reused."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "windermere-rose",
+      "commonName": "Windermere rose",
+      "botanicalName": "Rosa 'Aushomer'",
+      "habit": "rose-shrub",
+      "visualNotes": "Cream-white full rounded rosette flowers",
+      "referenceUrls": [
+        "https://www.davidaustinroses.com/products/windermere"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Rosa 'Aushomer'",
+          "url": "https://www.davidaustinroses.com/products/windermere",
+          "note": "Breeder identifies Windermere as Aushomer; a shrub rose, not the optional standard form."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "desdemona-rose",
+      "commonName": "Desdemona rose",
+      "botanicalName": "Rosa 'Auskindling'",
+      "habit": "rose-shrub",
+      "visualNotes": "Pale blush opening to white double cupped roses",
+      "referenceUrls": [
+        "https://www.wagnersrosenursery.com.au/products/desdemona-auskindling"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Rosa 'Auskindling'",
+          "url": "https://www.wagnersrosenursery.com.au/products/desdemona-auskindling",
+          "note": "Desdemona trade name maps to Auskindling; peach-pink buds opening white."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "mini-stars-delphinium",
+      "commonName": "Mini Stars delphinium",
+      "botanicalName": "Delphinium 'Mini Stars'",
+      "habit": "flower-spikes",
+      "visualNotes": "Compact clump with several strong vertical flower spikes in blue, mauve and cream; mixed-color strain.",
+      "referenceUrls": [
+        "https://www.waltersgardens.com/variety.php?ID=DELDW"
+      ],
+      "taxonomyStatus": "representative-selection",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Delphinium 'Mini Stars'",
+          "url": "https://www.waltersgardens.com/variety.php?ID=DELDW",
+          "note": "New Zealand hybrid seed strain with multiple flower colours; not a single fixed-colour cultivar."
+        }
+      ],
+      "aliases": [
+        "Candle larkspur Mini Stars"
+      ]
+    },
+    {
+      "id": "fireglow-japanese-maple",
+      "commonName": "Fireglow Japanese maple",
+      "botanicalName": "Acer palmatum 'Fireglow'",
+      "habit": "small-tree",
+      "visualNotes": "Red-purple palmate canopy with branching woody trunk",
+      "referenceUrls": [
+        "https://www.rhs.org.uk/plants/51073/acer-palmatum-fireglow-a/details"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.28,
+      "referenceSources": [
+        {
+          "title": "Acer palmatum 'Fireglow'",
+          "url": "https://www.rhs.org.uk/plants/51073/acer-palmatum-fireglow-a/details",
+          "note": "Verified cultivar with pointed palmate leaves and red seasonal foliage."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "black-lace-elderberry",
+      "commonName": "Black Lace elderberry",
+      "botanicalName": "Sambucus nigra f. porphyrophylla 'Eva'",
+      "habit": "dark-shrub",
+      "visualNotes": "Nearly black finely cut leaves with airy pink flower clusters",
+      "referenceUrls": [
+        "https://www.rhs.org.uk/plants/197771/sambucus-nigra-f-porphyrophylla-eva/details"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.24,
+      "referenceSources": [
+        {
+          "title": "Sambucus nigra f. porphyrophylla 'Eva'",
+          "url": "https://www.rhs.org.uk/plants/197771/sambucus-nigra-f-porphyrophylla-eva/details",
+          "note": "Black Lace is a trade name/synonym for Eva; finely dissected dark leaves and pink flower umbels."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "erica-astilbe",
+      "commonName": "Erica astilbe",
+      "botanicalName": "Astilbe 'Erica' (× arendsii)",
+      "habit": "astilbe",
+      "visualNotes": "Tall soft pink feathery plumes over divided foliage",
+      "referenceUrls": [
+        "https://www.rhs.org.uk/plants/1799/astilbe-erica-%C3%97-arendsii/details"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Astilbe 'Erica' (× arendsii)",
+          "url": "https://www.rhs.org.uk/plants/1799/astilbe-erica-%C3%97-arendsii/details",
+          "note": "RHS accepted name for the Arendsii hybrid; pale purplish-pink plumes."
+        }
+      ],
+      "aliases": [
+        "False spirea",
+        "Arendsii hybrid astilbe"
+      ]
+    },
+    {
+      "id": "white-astilbe",
+      "commonName": "White garden astilbe",
+      "botanicalName": "Astilbe (white-flowered hybrid; cultivar unspecified)",
+      "habit": "astilbe",
+      "visualNotes": "White feathery plumes over dark divided green foliage",
+      "referenceUrls": [
+        "https://www.rhsplants.co.uk/plants/_/astilbe-white/classid.2000047982/"
+      ],
+      "taxonomyStatus": "representative-selection",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Astilbe (white-flowered hybrid; cultivar unspecified)",
+          "url": "https://www.rhsplants.co.uk/plants/_/astilbe-white/classid.2000047982/",
+          "note": "Generic white-flowered selection only; Saxifragaceae in the sheet is a family, not a cultivar."
+        }
+      ],
+      "aliases": [
+        "Garden Astilbe White"
+      ]
+    },
+    {
+      "id": "whoops-a-daisy",
+      "commonName": "Whoops-a-Daisy Shasta daisy",
+      "botanicalName": "Leucanthemum × superbum 'Whoops-a-Daisy'",
+      "habit": "daisy",
+      "visualNotes": "Mounded white daisies with golden centers",
+      "referenceUrls": [
+        "https://www.whiteflowerfarm.com/products/leucanthemum-x-superbum-whoops-a-daisy"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Leucanthemum × superbum 'Whoops-a-Daisy'",
+          "url": "https://www.whiteflowerfarm.com/products/leucanthemum-x-superbum-whoops-a-daisy",
+          "note": "Named dwarf Shasta daisy, fluffy white petals and golden centres."
+        }
+      ],
+      "aliases": [
+        "Shasta daisy"
+      ]
+    },
+    {
+      "id": "charming-billy-iris",
+      "commonName": "Charming Billy Siberian iris",
+      "botanicalName": "Iris 'Charming Billy' (Siberian Group)",
+      "habit": "iris",
+      "visualNotes": "Upright strap leaves; pale blue-purple standards, deep reddish-purple falls with yellow bases.",
+      "referenceUrls": [
+        "https://www.rhs.org.uk/plants/367367/iris-charming-billy-sib/details"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Iris 'Charming Billy' (Siberian Group)",
+          "url": "https://www.rhs.org.uk/plants/367367/iris-charming-billy-sib/details",
+          "note": "RHS Siberian Group entry; also sold as Iris sibirica Charming Billy."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "golden-irish-yew",
+      "commonName": "Golden Irish yew",
+      "botanicalName": "Taxus baccata Fastigiata Aurea Group",
+      "habit": "columnar-conifer",
+      "visualNotes": "Narrow upright column with yellow-edged dark green needles",
+      "referenceUrls": [
+        "https://www.rhs.org.uk/plants/144184/taxus-baccata-fastigiata-aurea-group/details"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.15,
+      "referenceSources": [
+        {
+          "title": "Taxus baccata Fastigiata Aurea Group",
+          "url": "https://www.rhs.org.uk/plants/144184/taxus-baccata-fastigiata-aurea-group/details",
+          "note": "RHS treats the supplied Fastigiata Aurea name as a group; golden columnar yew, not plain green Irish yew."
+        }
+      ],
+      "aliases": [
+        "Irish yew",
+        "Fastigiata Aurea"
+      ]
+    },
+    {
+      "id": "silver-bullet-hosta",
+      "commonName": "Silver Bullet hosta",
+      "botanicalName": "Hosta 'Silver Bullet'",
+      "habit": "hosta",
+      "visualNotes": "Dense low clump of thick rounded silver-blue leaves, near-white flowers just above foliage.",
+      "referenceUrls": [
+        "https://www.waltersgardens.com/variety.php?ID=HSSBU"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Hosta 'Silver Bullet'",
+          "url": "https://www.waltersgardens.com/variety.php?ID=HSSBU",
+          "note": "Named cultivar with thick rounded blue leaves and near-white flowers."
+        }
+      ],
+      "aliases": [
+        "Plantain lily Silver Bullet"
+      ]
+    },
+    {
+      "id": "fragrant-bouquet-hosta",
+      "commonName": "Fragrant Bouquet hosta",
+      "botanicalName": "Hosta 'Fragrant Bouquet'",
+      "habit": "hosta",
+      "visualNotes": "Broad apple-green leaves with creamy edges",
+      "referenceUrls": [
+        "https://www.rhs.org.uk/plants/102561/hosta-fragrant-bouquet-v/details"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Hosta 'Fragrant Bouquet'",
+          "url": "https://www.rhs.org.uk/plants/102561/hosta-fragrant-bouquet-v/details",
+          "note": "Broad bright-green leaves with narrow cream margins; pale purple flower trumpets."
+        }
+      ],
+      "aliases": [
+        "Plantain lily Fragrant Bouquet"
+      ]
+    },
+    {
+      "id": "northern-exposure-heuchera",
+      "commonName": "Northern Exposure coral bells",
+      "botanicalName": "Heuchera Northern Exposure Group",
+      "habit": "heuchera",
+      "visualNotes": "Low mound of scalloped leaves with short airy flower stalks. Representative muted amber-green mix; do not label any exact series colour.",
+      "referenceUrls": [
+        "https://plants.ces.ncsu.edu/plants/heuchera-northern-exposuretm-group/common-name/coral-bells/"
+      ],
+      "taxonomyStatus": "representative-selection",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Heuchera Northern Exposure Group",
+          "url": "https://plants.ces.ncsu.edu/plants/heuchera-northern-exposuretm-group/common-name/coral-bells/",
+          "note": "Series includes several foliage colours. Screenshot does not specify its colour cultivar; the asset is a representative group illustration."
+        }
+      ],
+      "aliases": [
+        "Coral bells Northern Exposure"
+      ]
+    },
+    {
+      "id": "ostrich-fern",
+      "commonName": "Ostrich fern",
+      "botanicalName": "Matteuccia struthiopteris",
+      "habit": "fern",
+      "visualNotes": "Upright arching finely divided vase-shaped green fronds",
+      "referenceUrls": [
+        "https://www.rhs.org.uk/plants/10920/matteuccia-struthiopteris/details"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Matteuccia struthiopteris",
+          "url": "https://www.rhs.org.uk/plants/10920/matteuccia-struthiopteris/details",
+          "note": "Corrects sheet spelling Osreich to ostrich fern; upright shuttlecock fronds."
+        }
+      ],
+      "aliases": [
+        "Osreich fern"
+      ]
+    },
+    {
+      "id": "goblet-daffodil",
+      "commonName": "Goblet daffodil",
+      "botanicalName": "Narcissus 'Goblet'",
+      "habit": "daffodil",
+      "visualNotes": "White tepals and a yellow trumpet; narrow green blades",
+      "referenceUrls": [
+        "https://www.rhs.org.uk/plants/154301/narcissus-goblet-1/details"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Narcissus 'Goblet'",
+          "url": "https://www.rhs.org.uk/plants/154301/narcissus-goblet-1/details",
+          "note": "Trumpet/Division 1 cultivar with ivory-white petals and a yellow trumpet."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "hicks-yew",
+      "commonName": "Hicks yew",
+      "botanicalName": "Taxus × media 'Hicksii'",
+      "habit": "columnar-conifer",
+      "visualNotes": "Upright broad column of deep green soft needles",
+      "referenceUrls": [
+        "https://dawesarb.arboretumexplorer.org/taxon-2594.aspx"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.15,
+      "referenceSources": [
+        {
+          "title": "Taxus × media 'Hicksii'",
+          "url": "https://dawesarb.arboretumexplorer.org/taxon-2594.aspx",
+          "note": "Hicks yew maps to Hicksii; Taxaceae is a family. The unexplained sheet value 47 is omitted, not used as a cultivar or dimension."
+        }
+      ],
+      "aliases": [
+        "Hicks Yew 47"
+      ]
+    },
+    {
+      "id": "moss-phlox",
+      "commonName": "Moss phlox",
+      "botanicalName": "Phlox subulata",
+      "habit": "creeping-flower",
+      "visualNotes": "Low evergreen carpet with small pink five-petal flowers",
+      "referenceUrls": [
+        "https://www.rhs.org.uk/plants/97337/phlox-subulata/details"
+      ],
+      "taxonomyStatus": "representative-selection",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Phlox subulata",
+          "url": "https://www.rhs.org.uk/plants/97337/phlox-subulata/details",
+          "note": "Generic species only; pink shown illustratively, not as a fixed species or cultivar colour."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "blue-emerald-phlox",
+      "commonName": "Blue Emerald creeping phlox",
+      "botanicalName": "Phlox subulata 'Blue Emerald'",
+      "habit": "creeping-flower",
+      "visualNotes": "Low blue-lilac flower carpet and needle-like foliage",
+      "referenceUrls": [
+        "https://www.waltersgardens.com/variety.php?ID=PHSBE"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Phlox subulata 'Blue Emerald'",
+          "url": "https://www.waltersgardens.com/variety.php?ID=PHSBE",
+          "note": "Exact cultivar name supported; low carpet with lavender-blue flowers."
+        }
+      ],
+      "aliases": [
+        "Creeping phlox Blue Emerald"
+      ]
+    },
+    {
+      "id": "rose-quartz-phlox",
+      "commonName": "Rose Quartz phlox",
+      "botanicalName": "Phlox 'Rose Quartz'",
+      "habit": "creeping-flower",
+      "visualNotes": "Low mounding and spreading carpet with large rose-pink five-petal flowers; not tall garden phlox.",
+      "referenceUrls": [
+        "https://www.waltersgardens.com/variety.php?ID=PHSRQ"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Phlox 'Rose Quartz'",
+          "url": "https://www.waltersgardens.com/variety.php?ID=PHSRQ",
+          "note": "Spring Bling hybrid creeping phlox. Genus plus cultivar avoids asserting ambiguous species parentage."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "blue-fescue",
+      "commonName": "Blue fescue",
+      "botanicalName": "Festuca glauca",
+      "habit": "grass",
+      "visualNotes": "Tight small tuft of fine steel-blue blades",
+      "referenceUrls": [
+        "https://www.rhs.org.uk/plants/7181/festuca-glauca-vill/details"
+      ],
+      "taxonomyStatus": "representative-selection",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Festuca glauca",
+          "url": "https://www.rhs.org.uk/plants/7181/festuca-glauca-vill/details",
+          "note": "Species-level blue fescue; no Elijah Blue or other cultivar is inferred."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "purple-mountain-saxifrage",
+      "commonName": "Purple mountain saxifrage",
+      "botanicalName": "Saxifraga oppositifolia",
+      "habit": "cushion-flower",
+      "visualNotes": "Very low cushion with purple five-petal flowers",
+      "referenceUrls": [
+        "https://www.rhs.org.uk/plants/16684/saxifraga-oppositifolia-7/details"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.15,
+      "referenceSources": [
+        {
+          "title": "Saxifraga oppositifolia",
+          "url": "https://www.rhs.org.uk/plants/16684/saxifraga-oppositifolia-7/details",
+          "note": "Common name resolves the generic genus in the sheet; a low cushion with purple flowers."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "lifelong-saxifrage",
+      "commonName": "Lifelong saxifrage",
+      "botanicalName": "Saxifraga paniculata",
+      "habit": "rosette-flower",
+      "visualNotes": "Silver-edged green rosettes with branching stems of tiny white flowers",
+      "referenceUrls": [
+        "https://hortflora.rbg.vic.gov.au/taxon/ad94c1ac-5340-11e7-b82b-005056b0018f"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.15,
+      "referenceSources": [
+        {
+          "title": "Saxifraga paniculata",
+          "url": "https://hortflora.rbg.vic.gov.au/taxon/ad94c1ac-5340-11e7-b82b-005056b0018f",
+          "note": "Royal Botanic Gardens Victoria identifies Lifelong Saxifrage; evergreen rosettes, silver/chalky leaf edges and white flowers."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "frikarts-aster",
+      "commonName": "Frikart's aster",
+      "botanicalName": "Aster × frikartii",
+      "habit": "aster",
+      "visualNotes": "Loose lilac-blue ray flowers with golden centers",
+      "referenceUrls": [
+        "https://www.rhs.org.uk/plants/98260/aster-%C3%97-frikartii/details"
+      ],
+      "taxonomyStatus": "representative-selection",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Aster × frikartii",
+          "url": "https://www.rhs.org.uk/plants/98260/aster-%C3%97-frikartii/details",
+          "note": "Hybrid taxon only; no Monch or other cultivar inferred."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "coronation-gold-yarrow",
+      "commonName": "Coronation Gold yarrow",
+      "botanicalName": "Achillea 'Coronation Gold'",
+      "habit": "yarrow",
+      "visualNotes": "Flat golden-yellow flower plates over grey-green ferny leaves",
+      "referenceUrls": [
+        "https://www.rhs.org.uk/plants/95560/achillea-coronation-gold/details"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Achillea 'Coronation Gold'",
+          "url": "https://www.rhs.org.uk/plants/95560/achillea-coronation-gold/details",
+          "note": "Genus plus cultivar retained rather than assigning an inferred species."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "garden-phlox",
+      "commonName": "Garden phlox",
+      "botanicalName": "Phlox paniculata",
+      "habit": "phlox",
+      "visualNotes": "Upright stems with rounded pink-purple flower clusters",
+      "referenceUrls": [
+        "https://www.rhs.org.uk/plants/12736/phlox-paniculata/details"
+      ],
+      "taxonomyStatus": "representative-selection",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Phlox paniculata",
+          "url": "https://www.rhs.org.uk/plants/12736/phlox-paniculata/details",
+          "note": "Generic garden phlox; upright domed flower clusters. No particular cultivar or guaranteed flower colour."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "summer-blues-delphinium",
+      "commonName": "Summer Blues delphinium",
+      "botanicalName": "Delphinium grandiflorum 'Summer Blues'",
+      "habit": "delphinium",
+      "visualNotes": "Airy branching soft blue flowers, less dense than tall delphinium spikes",
+      "referenceUrls": [
+        "https://www.rhs.org.uk/plants/207803/delphinium-grandiflorum-summer-blues-summer-series/details"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Delphinium grandiflorum 'Summer Blues'",
+          "url": "https://www.rhs.org.uk/plants/207803/delphinium-grandiflorum-summer-blues-summer-series/details",
+          "note": "Summer Series cultivar; a low clump with short flowering stalks and sky-blue flowers."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "bleu-aimable-tulip",
+      "commonName": "Bleu Aimable tulip",
+      "botanicalName": "Tulipa 'Bleu Aimable'",
+      "habit": "tulip",
+      "visualNotes": "Simple cup-shaped lilac-purple blooms",
+      "referenceUrls": [
+        "https://www.rhs.org.uk/plants/51166/tulipa-bleu-aimable-5/details"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Tulipa 'Bleu Aimable'",
+          "url": "https://www.rhs.org.uk/plants/51166/tulipa-bleu-aimable-5/details",
+          "note": "Single Late Group; blue-lilac colour rather than true blue."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "cool-crystal-tulip",
+      "commonName": "Cool Crystal tulip",
+      "botanicalName": "Tulipa 'Cool Crystal'",
+      "habit": "double-tulip",
+      "visualNotes": "Full fringed pink-and-white double blooms",
+      "referenceUrls": [
+        "https://www.farmergracy.co.uk/products/tulip-cool-crystal-bulbs-uk"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Tulipa 'Cool Crystal'",
+          "url": "https://www.farmergracy.co.uk/products/tulip-cool-crystal-bulbs-uk",
+          "note": "Cultivar photo reference shows a full double, fringed berry-pink flower with white edges; Fringed Group."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "single-late-tulip",
+      "commonName": "Single late tulip",
+      "botanicalName": "Tulipa (Single Late Group; cultivar unspecified)",
+      "habit": "tulip",
+      "visualNotes": "Representative simple upright cup-shaped blooms",
+      "referenceUrls": [
+        "https://pacificbulbsociety.org/pbswiki/index.php/TulipaHybrids"
+      ],
+      "taxonomyStatus": "representative-selection",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Tulipa (Single Late Group; cultivar unspecified)",
+          "url": "https://pacificbulbsociety.org/pbswiki/index.php/TulipaHybrids",
+          "note": "Division 5 reference photographs establish simple late tulip form; no cultivar or colour inferred."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "angel-face-rose",
+      "commonName": "Angel Face rose",
+      "botanicalName": "Rosa 'Angel Face'",
+      "habit": "rose-shrub",
+      "visualNotes": "Ruffled lavender-purple double flowers",
+      "referenceUrls": [
+        "https://artsnursery.com/products/rosa-angel-face-2790"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Rosa 'Angel Face'",
+          "url": "https://artsnursery.com/products/rosa-angel-face-2790",
+          "note": "Named lavender/mauve floribunda; separate from Lavender Ice despite the shared screenshot row."
+        }
+      ],
+      "aliases": [
+        "Floribunda Angel Face"
+      ]
+    },
+    {
+      "id": "lavender-ice-rose",
+      "commonName": "Lavender Ice rose",
+      "botanicalName": "Rosa 'Tan04249'",
+      "habit": "rose-shrub",
+      "visualNotes": "Compact shrub with very full silvery-lilac rosettes",
+      "referenceUrls": [
+        "https://knightsroses.com.au/product/lavender-ice/"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Rosa 'Tan04249'",
+          "url": "https://knightsroses.com.au/product/lavender-ice/",
+          "note": "Lavender Ice trade name maps to Tan04249; compact floribunda with very full silver-lilac blooms."
+        }
+      ],
+      "aliases": [
+        "Floribunda Lavender Ice"
+      ]
+    },
+    {
+      "id": "eden-climbing-rose",
+      "commonName": "Eden climbing rose",
+      "botanicalName": "Rosa 'Meiviolin'",
+      "habit": "climbing-rose",
+      "visualNotes": "Arching long canes, creamy white double roses with soft pink centers",
+      "referenceUrls": [
+        "https://starrosesandplants.com/plants/eden-climber/"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.25,
+      "referenceSources": [
+        {
+          "title": "Rosa 'Meiviolin'",
+          "url": "https://starrosesandplants.com/plants/eden-climber/",
+          "note": "Breeder identifies Eden Climber as Meiviolin; retain long climbing canes as its visual form."
+        }
+      ],
+      "aliases": [
+        "Rosa Eden Climber",
+        "Pierre de Ronsard"
+      ]
+    },
+    {
+      "id": "amber-waves-heuchera",
+      "commonName": "Amber Waves coral bells",
+      "botanicalName": "Heuchera 'Amber Waves'",
+      "habit": "heuchera",
+      "visualNotes": "Ruffled amber and peach-orange leaves",
+      "referenceUrls": [
+        "https://www.terranovanurseries.com/product/heuchera-amber-waves/"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Heuchera 'Amber Waves'",
+          "url": "https://www.terranovanurseries.com/product/heuchera-amber-waves/",
+          "note": "Breeder reference: ruffled amber-gold foliage becoming tawny/khaki with small white flowers."
+        }
+      ],
+      "aliases": [
+        "Coral bells Amber Waves"
+      ]
+    },
+    {
+      "id": "angelinas-teacup-sedum",
+      "commonName": "Angelina's Teacup stonecrop",
+      "botanicalName": "Sedum 'Angelina’s Teacup'",
+      "habit": "sedum",
+      "visualNotes": "Low chartreuse-yellow succulent needle foliage",
+      "referenceUrls": [
+        "https://www.rhs.org.uk/plants/505475/sedum-angelinas-teacup/details"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Sedum 'Angelina’s Teacup'",
+          "url": "https://www.rhs.org.uk/plants/505475/sedum-angelinas-teacup/details",
+          "note": "Genus plus cultivar retained; dwarf yellow-green succulent foliage, no inferred species."
+        }
+      ],
+      "aliases": [
+        "Angelina's Teacup"
+      ]
+    },
+    {
+      "id": "younique-pink-astilbe",
+      "commonName": "Younique Pink astilbe",
+      "botanicalName": "Astilbe 'Verspink'",
+      "habit": "astilbe",
+      "visualNotes": "Compact vivid pink plumes over dark divided green leaves",
+      "referenceUrls": [
+        "https://www.rhs.org.uk/plants/298968/astilbe-younique-pink-verspink-younique-series/details"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Astilbe 'Verspink'",
+          "url": "https://www.rhs.org.uk/plants/298968/astilbe-younique-pink-verspink-younique-series/details",
+          "note": "Younique Pink trade name maps to Verspink; compact rose-pink plumes."
+        }
+      ],
+      "aliases": [
+        "Japonica Hybrid Younique Pink"
+      ]
+    },
+    {
+      "id": "suffruticosa-boxwood",
+      "commonName": "Suffruticosa boxwood",
+      "botanicalName": "Buxus sempervirens 'Suffruticosa'",
+      "habit": "round-evergreen",
+      "visualNotes": "Dense compact rounded mound of small green leaves",
+      "referenceUrls": [
+        "https://www.rhs.org.uk/plants/99372/buxus-sempervirens-suffruticosa/details"
+      ],
+      "taxonomyStatus": "verified",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Buxus sempervirens 'Suffruticosa'",
+          "url": "https://www.rhs.org.uk/plants/99372/buxus-sempervirens-suffruticosa/details",
+          "note": "Corrects the sheet species Buxus microphylla to Buxus sempervirens for this cultivar."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "panicle-hydrangea",
+      "commonName": "Panicle hydrangea",
+      "botanicalName": "Hydrangea paniculata",
+      "habit": "panicle-hydrangea",
+      "visualNotes": "Upright shrub with creamy-white tapered flower panicles",
+      "referenceUrls": [
+        "https://www.rhs.org.uk/plants/trials-awards/plant-trial-results/hydrangea-paniculata"
+      ],
+      "taxonomyStatus": "representative-selection",
+      "defaultWidth": 0.23,
+      "referenceSources": [
+        {
+          "title": "Hydrangea paniculata",
+          "url": "https://www.rhs.org.uk/plants/trials-awards/plant-trial-results/hydrangea-paniculata",
+          "note": "Species-level entry; no cultivar is supplied. Representative conical cream-white panicles."
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "id": "pink-peony",
+      "commonName": "Pink peony",
+      "botanicalName": "Paeonia (pink-flowered selection; species unspecified)",
+      "habit": "peony",
+      "visualNotes": "Large full pink flowers above deeply divided glossy green leaves",
+      "referenceUrls": [
+        "https://homegarden.cahnr.uconn.edu/factsheets/peonies/"
+      ],
+      "taxonomyStatus": "representative-selection",
+      "defaultWidth": 0.18,
+      "referenceSources": [
+        {
+          "title": "Paeonia (pink-flowered selection; species unspecified)",
+          "url": "https://homegarden.cahnr.uconn.edu/factsheets/peonies/",
+          "note": "Generic pink peony. Species, cultivar, herbaceous/tree type and single/double flower form are not resolved; representative illustration only."
+        }
+      ],
+      "aliases": [
+        "Peony Pink"
+      ]
+    }
+  ]
+}

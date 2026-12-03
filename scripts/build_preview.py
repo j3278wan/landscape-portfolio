@@ -63,6 +63,25 @@ def css_source(path: Path) -> str:
     return re.sub(r"url\(\s*(['\"]?)(.*?)\1\s*\)", substitute, path.read_text(encoding="utf-8"), flags=re.I)
 
 
+def script_source(path: Path, page: Path) -> str:
+    source = path.read_text(encoding="utf-8")
+    asset_scripts = ("playground/plant-catalog.js", "playground/photo-editor.js")
+    if path.resolve() not in {(DIST / name).resolve() for name in asset_scripts}:
+        return source
+
+    # Plant and bed literal asset fields become <img> URLs at runtime. Like
+    # those images, resolve them against playground.html, not the JS directory.
+    # Limit this rewrite to known asset definitions; photo-picker blob URLs and other
+    # JavaScript strings must retain their normal browser behavior.
+    def substitute(match: re.Match) -> str:
+        resource = local_path(match.group(3), page)
+        if not resource:
+            return match.group(0)
+        return f"{match.group(1)}{match.group(2)}{asset_token(resource)}{match.group(2)}"
+
+    return re.sub(r'''((?:\basset|"asset"|'asset')\s*:\s*)(['"])([^'"\r\n]*)\2''', substitute, source)
+
+
 def script_element(source: str) -> str:
     # A literal end-tag in a JS string must not terminate its HTML script element.
     return "<script>" + re.sub(r"</script", r"<\\/script", source, flags=re.I) + "</script>"
@@ -141,7 +160,7 @@ class InlinePage(HTMLParser):
         if tag == "script" and values.get("src"):
             resource = local_path(values["src"], self.path)
             if resource:
-                self.scripts.append(resource.read_text(encoding="utf-8"))
+                self.scripts.append(script_source(resource, self.path))
                 self.skip_script = not self_closing
                 return
         if tag == "a" and values.get("href"):

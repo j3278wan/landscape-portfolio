@@ -1,4 +1,4 @@
-/* Single-screen home. The JW artwork can follow the pointer; navigation stays ordinary HTML. */
+/* Responsive home. White name particles share the hero with the introduction. */
 * { box-sizing:border-box; }
 html,body { margin:0; }
 body { min-width:280px; font-family:'Helvetica Neue',Helvetica,Arial,sans-serif; }
@@ -17,7 +17,7 @@ a:focus-visible { outline:2px solid currentColor; outline-offset:6px; }
 .brand-art { position:absolute; z-index:-1; pointer-events:none; width:clamp(460px,54vw,840px); height:auto; left:20%; top:50%; transform:translateY(-49%); }
 .brand-art::before { content:''; position:absolute; inset:12%; background:radial-gradient(ellipse,#244b31 0,transparent 68%); opacity:.35; }
 .brand-art img { position:relative; display:block; width:100%; height:auto; opacity:.88; }
-.home-intro { position:relative; z-index:1; padding-top:16px; }
+.home-intro { position:relative; z-index:1; padding-top:16px; pointer-events:none; }
 .intro-label { margin:0 0 26px; font-size:9px; letter-spacing:.16em; color:var(--muted); }
 h1 { font-size:clamp(46px,5.2vw,74px); line-height:1.08; font-weight:400; letter-spacing:-.045em; margin:0; }
 h1 em { font-family:Georgia,'Times New Roman',serif; font-weight:400; letter-spacing:-.035em; }
@@ -33,7 +33,7 @@ h1 em { font-family:Georgia,'Times New Roman',serif; font-weight:400; letter-spa
 .project-title { display:block; font-size:16px; }
 .project-description { display:block; margin-top:9px; color:var(--muted); font-size:11px; line-height:1.6; }
 .project-entry svg { align-self:flex-start; margin-top:2px; flex-shrink:0; }
-.playground-link { display:inline-flex; align-items:center; justify-content:space-between; gap:28px; min-height:54px; margin-top:20px; padding:16px 22px; border:1px solid var(--accent); border-radius:12px; background:var(--accent); color:var(--background); font-size:15px; font-weight:500; }
+.playground-link { display:flex; width:100%; align-items:center; justify-content:space-between; gap:28px; min-height:88px; margin-top:20px; padding:18px 22px; border:1px solid var(--accent); border-radius:12px; background:var(--accent); color:var(--background); font-size:15px; font-weight:500; }
 .playground-link:hover { background:var(--ink); border-color:var(--ink); color:var(--background); }
 .playground-link:focus-visible { outline-color:var(--ink); }
 .playground-link svg { flex-shrink:0; }
@@ -103,3 +103,34 @@ h1 em { font-family:Georgia,'Times New Roman',serif; font-weight:400; letter-spa
 .brand-art { overflow:clip; }
 .brand-art img { transform-origin:50% 50%; will-change:transform; }
 @media(prefers-reduced-motion:reduce) { .brand-art img { transform:none!important; will-change:auto; } }
+
+/* The Playground is a visible invitation, with a short explanation. */
+.playground-link-copy { display:grid; gap:6px; }
+.playground-link-copy strong { font-size:23px; font-weight:500; letter-spacing:-.03em; }
+.playground-link-copy > span { font-size:12px; font-weight:400; opacity:.85; }
+.playground-link > svg { width:25px; height:25px; }
+
+/* ParticleText replaces the sculpted logo; both resting and moving particles are white. */
+.brand-art.particle-text { left:20%; width:clamp(408px,51.6vw,780px); height:clamp(300px,55vh,540px); pointer-events:auto; z-index:0; color:#fff; overflow:hidden; touch-action:pan-y; container-type:inline-size; }
+.particle-text::before { content:none; }
+.particle-text__canvas { position:absolute; inset:0; display:block; width:100%; height:100%; }
+.particle-fallback { position:absolute; inset:0; display:grid; place-items:center; font:800 min(clamp(38.4px,6.72vw,96px),13.3cqw)/1 'Helvetica Neue',Helvetica,Arial,sans-serif; color:#fff; opacity:.8; white-space:nowrap; }
+.particle-text.is-ready .particle-fallback { visibility:hidden; }
+@media(max-width:1400px) and (min-width:1201px) {
+ .brand-art.particle-text { left:23%; width:43vw; }
+}
+@media(max-width:1200px) and (min-width:721px) {
+ /* The name belongs to the introduction, rather than a full-width bottom row.
+    Flexible outer rows centre that left-hand group beside the project cards. */
+ .home-main { column-gap:5%; row-gap:0; grid-template-rows:minmax(0,1fr) auto 100px minmax(0,1fr); }
+ .home-intro { grid-column:1; grid-row:2; align-self:end; padding-top:0; }
+ .work-selection { grid-column:2; grid-row:2/span 2; align-self:center; }
+ .brand-art.particle-text { position:relative; grid-column:1; grid-row:3; left:auto; top:auto; transform:none; width:100%; height:100px; }
+}
+@media(max-width:720px) {
+ .home-main { gap:24px; }
+ .home-intro { order:0; }
+ .brand-art.particle-text { position:relative; order:1; left:auto; top:auto; transform:none; width:100%; height:90px; opacity:1; }
+ .work-selection { order:2; }
+}
+@media(max-height:700px) and (min-width:1201px) { .brand-art.particle-text { height:310px; } }
