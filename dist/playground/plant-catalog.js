@@ -59,7 +59,7 @@ window.PlaygroundPlants = [
     "id": "bigleaf-hydrangea",
     "commonName": "Bigleaf hydrangea",
     "botanicalName": "Hydrangea macrophylla",
-    "asset": "assets/plants/bigleaf-hydrangea.svg",
+    "asset": "assets/plants/photo/bigleaf-hydrangea.webp",
     "defaultWidth": 0.22,
     "care": {
       "light": [
@@ -78,13 +78,14 @@ window.PlaygroundPlants = [
         "note": "Lists part shade and medium maintenance; medium maps to moderate. Species-level entry, not a named cultivar.",
         "checkedOn": "2026-12-02"
       }
-    ]
+    ],
+    "artworkType": "ai-generated-visualization"
   },
   {
     "id": "green-velvet-boxwood",
     "commonName": "Green Velvet boxwood",
     "botanicalName": "Buxus 'Green Velvet'",
-    "asset": "assets/plants/green-velvet-boxwood.svg",
+    "asset": "assets/plants/photo/green-velvet-boxwood.webp",
     "defaultWidth": 0.18,
     "care": {
       "light": [
@@ -112,7 +113,8 @@ window.PlaygroundPlants = [
         "note": "Lists medium maintenance. NC State rates it low; this catalog conservatively retains moderate where the sources differ.",
         "checkedOn": "2026-12-02"
       }
-    ]
+    ],
+    "artworkType": "ai-generated-visualization"
   },
   {
     "id": "red-osier-dogwood",
@@ -308,7 +310,7 @@ window.PlaygroundPlants = [
     "id": "feather-reed-grass",
     "commonName": "Karl Foerster feather reed grass",
     "botanicalName": "Calamagrostis × acutiflora 'Karl Foerster'",
-    "asset": "assets/plants/feather-reed-grass.svg",
+    "asset": "assets/plants/photo/feather-reed-grass.webp",
     "defaultWidth": 0.17,
     "care": {
       "light": [
@@ -336,7 +338,8 @@ window.PlaygroundPlants = [
         "note": "Explicitly describes this cultivar as low maintenance.",
         "checkedOn": "2026-12-02"
       }
-    ]
+    ],
+    "artworkType": "ai-generated-visualization"
   },
   {
     "id": "northwind-switchgrass",
@@ -393,7 +396,7 @@ window.PlaygroundPlants = [
     "id": "english-lavender",
     "commonName": "English lavender",
     "botanicalName": "Lavandula angustifolia",
-    "asset": "assets/plants/english-lavender.svg",
+    "asset": "assets/plants/photo/english-lavender.webp",
     "defaultWidth": 0.18,
     "aliases": [
       "England Lavender"
@@ -405,7 +408,8 @@ window.PlaygroundPlants = [
         "url": "https://www.rhs.org.uk/plants/91398/lavandula-angustifolia/details",
         "note": "English lavender normalized from the common name; no cultivar supplied."
       }
-    ]
+    ],
+    "artworkType": "ai-generated-visualization"
   },
   {
     "id": "all-gold-hakone-grass",
@@ -542,7 +546,7 @@ window.PlaygroundPlants = [
     "id": "endless-summer-hydrangea",
     "commonName": "Endless Summer hydrangea",
     "botanicalName": "Hydrangea macrophylla (Endless Summer series; cultivar unspecified)",
-    "asset": "assets/plants/endless-summer-hydrangea.svg",
+    "asset": "assets/plants/photo/endless-summer-hydrangea.webp",
     "defaultWidth": 0.22,
     "aliases": [],
     "identityStatus": "representative-selection",
@@ -552,7 +556,8 @@ window.PlaygroundPlants = [
         "url": "https://endlesssummerhydrangeas.com/product/the-original-reblooming-hydrangea/",
         "note": "The brand includes named cultivars; the reference shows The Original Bailmer, but the sheet does not specify The Original, so that cultivar is not assigned."
       }
-    ]
+    ],
+    "artworkType": "ai-generated-visualization"
   },
   {
     "id": "eternity-hydrangea",
@@ -817,7 +822,7 @@ window.PlaygroundPlants = [
     "id": "fragrant-bouquet-hosta",
     "commonName": "Fragrant Bouquet hosta",
     "botanicalName": "Hosta 'Fragrant Bouquet'",
-    "asset": "assets/plants/fragrant-bouquet-hosta.svg",
+    "asset": "assets/plants/photo/fragrant-bouquet-hosta.webp",
     "defaultWidth": 0.18,
     "aliases": [
       "Plantain lily Fragrant Bouquet"
@@ -829,7 +834,8 @@ window.PlaygroundPlants = [
         "url": "https://www.rhs.org.uk/plants/102561/hosta-fragrant-bouquet-v/details",
         "note": "Broad bright-green leaves with narrow cream margins; pale purple flower trumpets."
       }
-    ]
+    ],
+    "artworkType": "ai-generated-visualization"
   },
   {
     "id": "northern-exposure-heuchera",
@@ -1267,6 +1273,27 @@ window.PlaygroundPlants = [
         "title": "Paeonia (pink-flowered selection; species unspecified)",
         "url": "https://homegarden.cahnr.uconn.edu/factsheets/peonies/",
         "note": "Generic pink peony. Species, cultivar, herbaceous/tree type and single/double flower form are not resolved; representative illustration only."
+      }
+    ]
+  },
+  {
+    "id": "canadian-serviceberry",
+    "commonName": "Canadian serviceberry",
+    "botanicalName": "Amelanchier canadensis",
+    "asset": "assets/plants/photo/canadian-serviceberry.webp",
+    "defaultWidth": 0.24,
+    "aliases": [
+      "Serviceberry",
+      "Shadblow serviceberry",
+      "Eastern serviceberry"
+    ],
+    "identityStatus": "verified",
+    "artworkType": "ai-generated-visualization",
+    "referenceSources": [
+      {
+        "title": "NC State Extension Plant Toolbox — Amelanchier canadensis",
+        "url": "https://plants.ces.ncsu.edu/plants/amelanchier-canadensis/",
+        "note": "Confirms Canadian serviceberry as a common name of Amelanchier canadensis. This species-level name reference does not validate the AI-generated image as botanical identification or supply care tags."
       }
     ]
   }

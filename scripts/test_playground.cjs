@@ -17,6 +17,9 @@ const fixtures = path.join(repo, 'tests', 'fixtures');
 const output = process.env.PLAYGROUND_TEST_OUTPUT || path.join(os.tmpdir(), 'jessie-playground-tests');
 const port = Number(process.env.PLAYGROUND_TEST_PORT || 3010);
 const origin = `http://127.0.0.1:${port}`;
+const localDesignAsset = pathname => /^\/assets\/plants\/(?:photo\/)?[a-z0-9-]+\.(?:svg|png|webp)$/.test(pathname) || [
+  '/assets/playground/example-backyard.png', '/assets/playground/bed-left.svg', '/assets/playground/bed-right.svg', '/assets/favicon.svg'
+].includes(pathname);
 const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.pdf': 'application/pdf', '.mp4': 'video/mp4' };
 fs.mkdirSync(output, { recursive: true });
 const server = http.createServer((request, response) => {
@@ -80,6 +83,9 @@ async function sampleRegression(browser, mobile) {
   await page.goto(origin + '/playground.html');
   await chooseMode(page, 'sample');
   await waitFor(page, () => document.querySelector('#backyard-photo').naturalWidth > 1, 'example perspective image loads');
+  const example = await page.locator('#backyard-photo').evaluate(image => ({ width:image.naturalWidth, height:image.naturalHeight, shownWidth:image.getBoundingClientRect().width, shownHeight:image.getBoundingClientRect().height }));
+  assert.deepEqual([example.width, example.height], [1448,1086], 'new generated yard asset loads');
+  assert.ok(Math.abs(example.shownWidth/example.shownHeight-1448/1086)<.005, 'generated yard keeps original aspect ratio');
   assert.equal(await page.evaluate(() => window.PlaygroundEditor.getState().armedId), null, 'example starts with no armed plant');
   const count = () => countPlants(page);
   await tapStage(page, mobile); assert.equal(await count(), 0, 'unarmed example never plants automatically');
@@ -113,7 +119,7 @@ async function photoRegression(browser, width, height = width < 721 ? 844 : 900)
     const request = route.request(), url = new URL(request.url());
     if (watchPhoto && !['blob:', 'data:'].includes(url.protocol)) {
       observedRequests.push({ path: url.pathname, method: request.method(), type: request.resourceType() });
-      const localIllustration = url.origin === origin && request.method() === 'GET' && (url.pathname.startsWith('/assets/plants/') || url.pathname === '/assets/playground/example-backyard.svg' || url.pathname === '/assets/favicon.svg') && url.pathname.endsWith('.svg') && !url.search;
+      const localIllustration = url.origin === origin && request.method() === 'GET' && localDesignAsset(url.pathname) && !url.search;
       if (!localIllustration) {
         forbiddenRequests.push({ url: url.origin + url.pathname, method: request.method(), type: request.resourceType(), bodyBytes: request.postDataBuffer()?.length || 0 });
         return route.abort();
@@ -134,7 +140,7 @@ async function photoRegression(browser, width, height = width < 721 ? 844 : 900)
     assert.match(await page.locator('#backyard-photo').getAttribute('src'), /^blob:/);
   }
   const allResults = await page.locator('.plant-result[data-plant-id]').count();
-  assert.equal(allResults, 66, 'all66 catalog illustrations are available for manual placement');
+  assert.equal(allResults, 67, 'all67 catalog plants are available for manual placement');
   assert.equal(await page.evaluate(() => window.PlaygroundPlants.filter(plant => Array.isArray(plant.care?.light) && plant.care.light.length && plant.care?.maintenance).length), 14, 'only verified plants expose complete care tags');
   await page.locator('#plant-search').fill('hYdRaNgEa');
   assert.ok(await page.locator('.plant-result[data-plant-id]').count() >= 3);
@@ -349,7 +355,7 @@ async function guideRegression(browser, width) {
   assert.equal(await dialog.isVisible(), true);
   await waitFor(page, () => document.querySelector('#guide-video').currentTime > .2, 'guide plays after explicit Watch click');
   const duration = await video.evaluate(element => element.duration);
-  assert.ok(duration >= 25 && duration <= 35, 'walkthrough is approximately30seconds');
+  assert.ok(duration >= 49 && duration <= 51, 'layered planting walkthrough is50seconds');
   const box = await dialog.boundingBox(); assert.ok(box.x >= 0 && box.x + box.width <= width + .5, 'guide dialog fits screen');
   await page.locator('#guide-close').click();
   await waitFor(page, () => document.querySelector('#guide-video').paused && document.querySelector('#guide-video').currentTime === 0, 'native close event pauses and resets guide');
@@ -361,6 +367,50 @@ async function guideRegression(browser, width) {
   await noOverflow(page);
   results.push({ group: 'walkthrough', viewport: width, duration, cases: 'no entry autoplay, explicit play, native controls, close/Esc pause and reset, responsive dialog', status: 'passed' });
   await page.close();
+}
+async function bedRegression(browser, width) {
+  const mobile = width < 721;
+  const context = await browser.newContext({ viewport: { width, height: mobile ? 844 : 900 }, isMobile: mobile, hasTouch: mobile, reducedMotion: 'reduce' });
+  const page = currentPage = await context.newPage(), errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(origin + '/playground.html');
+  await waitFor(page, () => document.querySelector('#backyard-photo').naturalWidth === 1448, 'bed canvas loads');
+  const scene = () => page.locator('.photo-element').evaluateAll(nodes => nodes.map(node => ({ id:node.dataset.instanceId, kind:node.dataset.kind, x:+node.dataset.x, y:+node.dataset.y, width:+node.dataset.width })));
+  assert.equal(await page.locator('.photo-bed').count(), 0, 'beds are never inserted automatically');
+  assert.equal(await page.locator('#bed-tools').getAttribute('open'), null);
+  await page.locator('#bed-tools summary').click();
+  for (const [id,x,y] of [['bed-left',.3,.75],['bed-right',.75,.95]]) {
+    const before = await page.locator('.photo-bed').count();
+    await page.locator(`.bed-option[data-bed-id="${id}"]`).click();
+    assert.equal(await page.locator('.photo-bed').count(), before, 'bed choice only arms');
+    await tapStage(page,mobile,x,y);
+    assert.equal(await page.locator('.photo-bed').count(), before+1);
+  }
+  assert.equal(await countPlants(page), 0, 'bed count is separate from plant count');
+  const bedState = await scene();
+  await page.locator('#bed-tools summary').click();
+  await page.locator('.plant-result[data-plant-id="green-velvet-boxwood"]').click();
+  await tapStage(page,mobile,.3,.7);
+  assert.equal(await countPlants(page),1,'a bed cannot intercept a planting tap');
+  const layerOrder = await page.locator('#photo-plants').evaluate(root => ({ beds:[...root.querySelectorAll('.photo-bed')].map(node=>+node.style.zIndex), plants:[...root.querySelectorAll('.photo-plant')].map(node=>+node.style.zIndex) }));
+  assert.ok(Math.max(...layerOrder.beds)<Math.min(...layerOrder.plants),'soil stays below plants');
+  await page.locator('#undo-photo').click(); assert.deepEqual(await scene(),bedState);
+  await page.locator('#cancel-placement').click();
+  const firstBed=page.locator('.photo-bed').first(); await firstBed.click();
+  assert.equal(await page.locator('#plant-size').getAttribute('max'),'100','soil permits a wider scale than plants');
+  await page.locator('#plant-size').focus(); await page.keyboard.press('ArrowRight');
+  assert.ok((await scene())[0].width>bedState[0].width);
+  await page.locator('#undo-photo').click(); assert.deepEqual(await scene(),bedState);
+  await firstBed.click(); await page.keyboard.press('ArrowRight');
+  assert.ok((await scene())[0].x>bedState[0].x);
+  await page.locator('#undo-photo').click(); assert.deepEqual(await scene(),bedState);
+  await chooseMode(page,'photo'); await chooseMode(page,'sample'); assert.deepEqual(await scene(),bedState,'bed layouts survive mode changes');
+  await page.locator('#reset-photo').click(); assert.equal(await page.locator('.photo-element').count(),0);
+  await page.locator('#undo-photo').click(); assert.deepEqual(await scene(),bedState,'reset undo restores beds');
+  await noOverflow(page); assert.deepEqual(errors,[]);
+  await page.evaluate(()=>window.scrollTo(0,0)); await page.screenshot({path:path.join(output,`beds-${width}.png`),fullPage:true});
+  results.push({group:'planting beds',viewport:width,cases:'manual arming, separate counts, plant-through-bed, soil layer order, scale/move undo, independent modes, reset undo',status:'passed'});
+  await context.close();
 }
 const preferences = page => page.locator('#recommend-constraints dl > div').evaluateAll(rows => Object.fromEntries(rows.map(row => [row.querySelector('dt').textContent, row.querySelector('dd').textContent])));
 async function askFinder(page, message) {
@@ -377,7 +427,7 @@ async function recommendationRegression(browser, width) {
   page.on('pageerror', error => errors.push(error.message));
   await context.route('**/*', route => {
     const req = route.request(), url = new URL(req.url());
-    if (monitor && !['blob:', 'data:'].includes(url.protocol) && !(url.origin === origin && req.method() === 'GET' && (url.pathname.startsWith('/assets/plants/') || url.pathname === '/assets/playground/example-backyard.svg' || url.pathname === '/assets/favicon.svg') && !url.search)) {
+    if (monitor && !['blob:', 'data:'].includes(url.protocol) && !(url.origin === origin && req.method() === 'GET' && localDesignAsset(url.pathname) && !url.search)) {
       unexpectedRequests.push({ path: url.pathname, method: req.method() }); return route.abort();
     }
     return route.continue();
@@ -498,6 +548,7 @@ async function adapterRegression(browser) {
       for (const [width, height] of [[1440, 900], [1366, 768], [390, 844], [320, 568]]) await photoRegression(browser, width, height);
       await portraitRegression(browser, 1440, 900); await portraitRegression(browser, 1366, 768);
       await edgeGeometryRegression(browser, 1440); await edgeGeometryRegression(browser, 390);
+      await bedRegression(browser, 1440); await bedRegression(browser, 390);
       await guideRegression(browser, 1440); await guideRegression(browser, 390);
       for (const width of [1440, 390, 320]) await recommendationRegression(browser, width);
       await adapterRegression(browser);

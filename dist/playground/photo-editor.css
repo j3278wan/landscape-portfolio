@@ -39,13 +39,13 @@
 .photo-stage:focus-visible { outline:2px solid #e3edce; outline-offset:4px; }
 #backyard-photo { display:block; width:100%; height:auto; pointer-events:none; user-select:none; }
 #photo-plants { position:absolute; inset:0; pointer-events:none; }
-.photo-plant { position:absolute; display:block; transform:translate(-50%,-100%); border:0; border-radius:0; padding:0; margin:0; background:transparent; pointer-events:auto; touch-action:none; cursor:grab; line-height:0; -webkit-user-select:none; user-select:none; }
-.photo-plant > img { display:block; width:100%; height:auto; pointer-events:none; -webkit-user-drag:none; }
-.photo-plant:active { cursor:grabbing; }
-.photo-plant.is-selected { outline:0; }
-.photo-plant.is-selected > img { filter:drop-shadow(1px 0 0 #fffde0) drop-shadow(-1px 0 0 #fffde0) drop-shadow(0 1px 0 #fffde0) drop-shadow(0 -1px 0 #fffde0); }
-.photo-plant:focus-visible { outline:1px dashed #fffde0; outline-offset:1px; }
-.photo-plant.is-selected::after { content:""; position:absolute; bottom:-7px; left:calc(50% - 4px); width:8px; height:8px; border-radius:50%; background:#fffde0; box-shadow:0 0 0 2px #244c37; }
+.photo-element { position:absolute; display:block; transform:translate(-50%,-100%); border:0; border-radius:0; padding:0; margin:0; background:transparent; pointer-events:auto; touch-action:none; cursor:grab; line-height:0; -webkit-user-select:none; user-select:none; }
+.photo-element > img { display:block; width:100%; height:auto; pointer-events:none; -webkit-user-drag:none; }
+.photo-element:active { cursor:grabbing; }
+.photo-element.is-selected { outline:0; }
+.photo-element.is-selected > img { filter:drop-shadow(1px 0 0 #fffde0) drop-shadow(-1px 0 0 #fffde0) drop-shadow(0 1px 0 #fffde0) drop-shadow(0 -1px 0 #fffde0); }
+.photo-element:focus-visible { outline:1px dashed #fffde0; outline-offset:1px; }
+.photo-element.is-selected::after { content:""; position:absolute; bottom:-7px; left:calc(50% - 4px); width:8px; height:8px; border-radius:50%; background:#fffde0; box-shadow:0 0 0 2px #244c37; }
 .photo-stage.is-placing { cursor:crosshair; }
 .photo-stage.is-drag-over { outline:3px solid #e0eb8c; outline-offset:-3px; }
 .canvas-caption { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px; padding:9px 3px 1px; font-size:10px; line-height:1.4; color:var(--soft-ink); }
@@ -86,6 +86,18 @@
 .plant-empty { padding:28px 8px; color:var(--soft-ink); font-size:12px; line-height:1.7; text-align:center; }
 .placement-actions { border-top:1px solid var(--line); margin-top:13px; padding-top:12px; display:grid; grid-template-columns:1fr 1fr; gap:7px; }
 .library-note { font-size:9px; color:var(--soft-ink); line-height:1.5; margin-top:12px; }
+.bed-tools { border-top:1px solid var(--line); margin-block:13px; padding-top:12px; }
+.bed-tools summary { cursor:pointer; font-size:12px; color:var(--ink); padding:4px 0; }
+.bed-tools > p { color:var(--soft-ink); font-size:10px; line-height:1.55; margin-top:8px; }
+.bed-options { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:10px; }
+.bed-option { display:flex; flex-direction:column; align-items:center; gap:7px; min-width:0; min-height:100px; padding:9px; border:1px solid var(--line); border-radius:7px; background:#1b3b2d; color:var(--ink); font-size:10px; cursor:grab; }
+.bed-option img { width:100%; height:62px; object-fit:contain; pointer-events:none; }
+.bed-option:hover,.bed-option[aria-pressed="true"] { border-color:#d7e6bd; background:#304e37; }
+.bed-option[aria-pressed="true"] { box-shadow:inset 0 0 0 1px #d7e6bd; }
+.bed-tools .bed-note { font-size:9px; }
+@media (min-width:761px) {
+ .plant-library:has(.bed-tools[open]) .plant-results { max-height:clamp(120px,calc(100svh - 720px),240px); }
+}
 /* The sample is a compact drawing board, with the same catalog beside it. */
 .sample-panel .plot-number { padding:5px 12px; font-size:13px; }
 .sample-panel .garden-canvas-wrap { border:1px solid var(--line); border-radius:10px; background:radial-gradient(ellipse at 50% 45%,#28473788,transparent 70%),#102c20; padding:8px; }

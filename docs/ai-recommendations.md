@@ -55,11 +55,12 @@ Negations and conflicting statements are handled conservatively rather than
 converted into guessed preferences. For example, “not low maintenance” does not
 mean “high maintenance”.
 
-The shared library contains **66 manually selectable plants**, including 52
-additions transcribed and deduplicated from the supplied screenshots. **Only the
-original 14 have verified care metadata.** The new entries have naming and visual
-references, but intentionally omit care fields; they are excluded from
-recommendation matches until those fields are reviewed. Matching checks recorded
+The shared library contains **67 manually selectable plants**: the original 14,
+52 additions transcribed and deduplicated from the supplied screenshots, and
+Canadian serviceberry. **Only the original 14 have verified care metadata.** The
+other 53 entries have naming and visual references but intentionally omit care
+fields; they are excluded from recommendation matches until those fields are
+reviewed. Matching checks recorded
 light and, when requested, maintenance tags. Unknown tags do not satisfy a filter.
 The first matching entries in catalog order are shown; this is not a horticultural
 ranking or a claim that these are the best plants for the site. A no-match response
@@ -97,8 +98,8 @@ switch to Demo while claiming live AI worked.
 ## Photos, messages and browser state
 
 The **Example backyard** and **Use my backyard photo** modes share one editor
-with independent temporary layouts. The example is an original fictional
-perspective illustration. The local photo picker decodes a selected photo in the
+with independent temporary layouts. The example is an AI-generated empty-yard
+image used as a fixed local asset. The local photo picker decodes a selected photo in the
 browser and keeps it in the current tab's memory. “No photo upload” means
 there is no photo transmission to the recommendation service; it does not mean
 the local photo-editing feature was removed.
@@ -286,7 +287,7 @@ quality have been verified.
 
 > I built an interactive landscape portfolio with a shared local plant library
 > and one manual editor with independent example-backyard and personal-photo
-> layouts. All 66 library plants can be placed manually; only 14 currently have
+> layouts. All 67 library plants can be placed manually; only 14 currently have
 > verified care metadata for recommendations. The plant finder defaults to a deterministic
 > bilingual demo. I also implemented an optional server-side model adapter for
 > extracting four text preferences, with strict validation and local catalog

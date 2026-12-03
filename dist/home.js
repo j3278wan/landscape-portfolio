@@ -56,9 +56,10 @@ const waitForFonts = async font => {
   const settingsRef = { current: {
     text: 'JESSIE WANG', particleSize: 1.6, density: 3, color: '#ffffff',
     highlightColor: '#ffffff', highlightMode: 'motion', shape: 'circle',
-    intro: 'gather', scatter: 180, gatherDuration: 1600, stagger: 420,
-    clickBurst: true, burstStrength: 1, pointerRepel: 40, repelRadius: 120,
-    idleDrift: 0.7, trigger: 'hover', fontSize: 'clamp(38.4px, 6.72vw, 96px)',
+    // Start as a complete name. Only particles close to the pointer respond.
+    intro: 'none', scatter: 0, gatherDuration: 1600, stagger: 0,
+    clickBurst: false, burstStrength: 0, pointerRepel: 18, repelRadius: 100,
+    hoverScale: 0.8, idleDrift: 0, trigger: 'none', fontSize: 'clamp(38.4px, 6.72vw, 96px)',
     fontWeight: 800, fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif', glow: true
   }};
   const wakeRef = { current: () => {} };
@@ -255,7 +256,8 @@ const waitForFonts = async font => {
 
       const square = shape === 'square';
       for (const particle of group) {
-        const size = square ? base : Math.max(0.6, base * (0.75 + particle.weight * 0.45));
+        const particleSize = base * particle.scale;
+        const size = square ? particleSize : Math.max(0.6, particleSize * (0.75 + particle.weight * 0.45));
         if (square || size <= 2.1) {
           target.rect(particle.x - size / 2, particle.y - size / 2, size, size);
         } else {
@@ -302,7 +304,9 @@ const waitForFonts = async font => {
       pointer.smoothX += (pointer.x - pointer.smoothX) * chase;
       pointer.smoothY += (pointer.y - pointer.smoothY) * chase;
 
-      const repel = pointer.active && !reducedMotion && s.pointerRepel > 0 && s.repelRadius > 0;
+      // Keep the interaction local on small screens as well as desktop.
+      const interactionRadius = Math.min(s.repelRadius, width * 0.22);
+      const repel = pointer.active && !reducedMotion && s.pointerRepel > 0 && interactionRadius > 0;
       const drift = !reducedMotion && s.idleDrift > 0;
       const motionHeat = s.highlightMode !== 'gradient';
       const lines = s.shape === 'line';
@@ -363,16 +367,25 @@ const waitForFonts = async font => {
           baseY += particle.oy;
         }
 
+        let proximity = 0;
         if (repel) {
           const dx = baseX - pointer.smoothX;
           const dy = baseY - pointer.smoothY;
           const distance = Math.hypot(dx, dy);
-          if (distance > 0 && distance < s.repelRadius) {
-            const force = Math.pow(1 - distance / s.repelRadius, 2) * s.pointerRepel;
-            baseX += (dx / distance) * force;
-            baseY += (dy / distance) * force;
+          if (distance < interactionRadius) {
+            proximity = Math.pow(1 - distance / interactionRadius, 2);
+            if (distance > 0) {
+              const force = proximity * s.pointerRepel;
+              baseX += (dx / distance) * force;
+              baseY += (dy / distance) * force;
+            }
           }
         }
+
+        const targetScale = 1 + proximity * s.hoverScale;
+        const scaleChange = (targetScale - particle.scale) * follow;
+        particle.scale += scaleChange;
+        if (Math.abs(scaleChange) > 0.001) moving = true;
 
         const moveX = (baseX - particle.x) * follow;
         const moveY = (baseY - particle.y) * follow;
@@ -561,7 +574,7 @@ const waitForFonts = async font => {
       const maxParticles = Math.max(900, Math.min(5200, Math.floor((nextWidth * nextHeight) / 90)));
       const stride = Math.max(1, Math.ceil(targets.length / maxParticles));
       const selected = targets.filter((_, index) => index % stride === 0);
-      const intro = introPending && !reducedMotion;
+      const intro = s.intro !== 'none' && introPending && !reducedMotion;
       introPending = false;
 
       width = nextWidth;
@@ -599,6 +612,7 @@ const waitForFonts = async font => {
           targetX: target.x,
           targetY: target.y,
           weight: target.alpha,
+          scale: 1,
           tone: clamp(target.x / Math.max(1, width) + (seed - 0.5) * 0.35, 0, 1),
           seed,
           depth,
@@ -666,18 +680,6 @@ const waitForFonts = async font => {
 
     const handlePointerEnter = event => {
       handlePointerMove(event);
-      if (settingsRef.current?.trigger === 'hover') startIntro(false);
-    };
-
-    const handlePointerDown = event => {
-      const s = settingsRef.current;
-      if (!s || s.trigger === 'click' || !s.clickBurst || reducedMotion) return;
-      const rect = canvas.getBoundingClientRect();
-      burst(event.clientX - rect.left, event.clientY - rect.top);
-    };
-
-    const handleClick = () => {
-      if (settingsRef.current?.trigger === 'click') startIntro(false);
     };
 
     const handleReduceMotionChange = event => {
@@ -688,6 +690,7 @@ const waitForFonts = async font => {
         particles.forEach(particle => {
           particle.x = particle.targetX;
           particle.y = particle.targetY;
+          particle.scale = 1;
           particle.ox = 0;
           particle.oy = 0;
           particle.vx = 0;
@@ -701,8 +704,6 @@ const waitForFonts = async font => {
     canvas.addEventListener('pointerenter', handlePointerEnter);
     canvas.addEventListener('pointermove', handlePointerMove);
     canvas.addEventListener('pointerleave', handlePointerLeave);
-    canvas.addEventListener('pointerdown', handlePointerDown);
-    canvas.addEventListener('click', handleClick);
 
     const resizeObserver = new ResizeObserver(() => {
       if (sizeKey() !== requestedSize) queueSample(false);
@@ -736,8 +737,6 @@ const waitForFonts = async font => {
       canvas.removeEventListener('pointerenter', handlePointerEnter);
       canvas.removeEventListener('pointermove', handlePointerMove);
       canvas.removeEventListener('pointerleave', handlePointerLeave);
-      canvas.removeEventListener('pointerdown', handlePointerDown);
-      canvas.removeEventListener('click', handleClick);
       if (raf) cancelAnimationFrame(raf);
       if (sampleFrame) cancelAnimationFrame(sampleFrame);
     };

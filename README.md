@@ -34,18 +34,27 @@ also includes a synthetic test photo and attribution. Building it does not deplo
 
 ## What changed
 
-- The homepage has interactive **white JESSIE WANG particles** and a larger Playground
-  entrance with “Design your own garden.” The supplied React Bits ParticleText
-  effect is adapted to plain JavaScript; there is no React runtime.
-- **Example backyard** is a fictional perspective illustration. It uses the same
-  editor as **Use my backyard photo**, with independent layouts and undo histories.
-- **Watch 30s guide** demonstrates the actual interface: choose a photo, search,
-  place, drag, resize, undo and reset. It plays on request and has text alternatives.
-- The searchable library contains **66 plants**: 14 existing entries plus 52
-  deduplicated additions transcribed from the supplied screenshots. New SVGs are
-  original illustrations informed by researched naming and visual references.
-- Tightly fitted SVG bounds and a contour highlight replace the oversized
-  selection box. Plants can overlap the canvas edges while remaining recoverable.
+- The homepage has **white JESSIE WANG particles**, settled in place on entry.
+  Only particles near the pointer enlarge and move gently; the whole name does
+  not scatter on hover or click. The larger Playground entrance says “Design your
+  own garden.” The supplied React Bits effect runs as plain JavaScript, without React.
+- **Example backyard** is a photorealistic, AI-generated empty-yard image based
+  on the supplied reference. It is a fixed mockup background, not a project
+  photograph or a runtime AI feature. It shares the personal-photo editor, with
+  independent layouts and undo histories.
+- **Watch 50s guide** records the actual editor creating 18 plants and two manual
+  beds: lavender on the left, pink hydrangea toward the back left and two blue
+  hydrangeas on the right. The open-centre composition remains visible for more
+  than five seconds at the end. Playback controls and text alternatives are included.
+- The searchable library contains **67 plants**: 14 original entries, 52 screenshot
+  additions and Canadian serviceberry. **Seven use AI-generated photorealistic
+  transparent images; 60 still use stylized SVG illustrations.** The seven images
+  are stored as lossless WebP assets, not photographs of real specimens.
+- The collapsed **Planting beds** tool provides two original perspective mulch
+  shapes. Place, move, resize, remove and undo them manually beneath the plants;
+  each canvas allows up to six beds, separately from its 48-plant limit.
+- Tightly fitted artwork and a contour highlight replace the oversized selection
+  box. Plants can overlap the canvas edges while remaining recoverable.
 - Personal photos remain in browser memory. Placement, resizing, removal and undo
   stay under the user's control.
 
@@ -56,7 +65,7 @@ and [example/video/particle attribution](docs/example-backyard.md).
 
 The default is **Demo — local rules, not live AI**. It understands a limited set
 of English/Chinese expressions and matches local care tags. Only the original
-**14 plants have verified care metadata**; the 52 additions are available for
+**14 plants have verified care metadata**; the other 53 entries are available for
 manual planting but excluded from care recommendations until reviewed.
 
 The optional server adapter extracts light, care preference, quantity and region
@@ -77,8 +86,9 @@ for deliberate local opt-in; GitHub Pages cannot run that Node adapter.
 | `dist/playground.html` | Editor structure, mode buttons, library and video dialog |
 | `dist/playground/photo-editor.js`, `photo-editor.css` | Shared editor, independent sessions, local photos, placement and responsive controls |
 | `dist/playground/studio-guide.js`, `studio-guide.css` | Video dialog, pause/close behavior and return transition |
-| `dist/playground/plant-catalog.js`, `dist/assets/plants/` | All 66 names, SVGs, naming references and verified care metadata |
-| `dist/assets/playground/` | Original example backyard, walkthrough video and poster |
+| `dist/playground/plant-catalog.js`, `dist/assets/plants/` | 67 names, seven generated cutouts, 60 SVGs, naming references and care metadata |
+| `dist/assets/playground/` | Generated empty-yard PNG, manual bed shapes, UI walkthrough and poster |
+| `scripts/generate_bed_shapes.py` | Creates the two original perspective mulch shapes |
 | `dist/playground/recommendation-*.js`, `recommender.js`, `recommendation.css` | Finder configuration, validation, matching and UI |
 | `server/` | Optional text-only model adapter; not part of the static deployment |
 | `scripts/record_playground_demo.cjs` | Records the actual local UI and produces the guide video/poster |
@@ -90,10 +100,11 @@ Playground. The shared editor now owns both visible modes.
 
 ## Check and edit
 
-Verified for this review: **17 Chromium regression groups**, **29 Node tests** and
-**4 preview-builder tests** passed. Local checks covered **8 HTML pages, 165
-references and 31 images**. See [the Playground verification notes](docs/playground.md#verification-and-publishing-boundary)
-for the tested flows and limits.
+The current revision passed **19 Chromium regression groups**, **11 core tests**
+and **4 preview-builder tests**, including bed embedding. The extracted
+review package also passed at 1440 px and 390 px over local HTTP, including assets,
+planting/undo, the 50-second video and Home ↔ Playground navigation. This was not a
+`file://` browser test. See [verification scope](docs/playground.md#verification-and-publishing-boundary).
 
 Run checks from the repository root:
 

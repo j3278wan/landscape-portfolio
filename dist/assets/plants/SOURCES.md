@@ -1,6 +1,13 @@
 # Plant illustration sources
 
-These 66 transparent SVGs are original, code-authored botanical illustrations made for this portfolio's local photo-planting playground. The paths, leaf shapes, flower shapes, branch arrangements and colour palettes were written for this project. Repeated leaves and florets use deterministic coordinate placement. No third-party photographs, cutout packs, traced artwork, stock assets, or generative-image output are included.
+This folder contains original vector drawings and, under `photo/`, AI-generated
+photorealistic WebP illustrations. The 67-entry catalog currently selects 7 WebPs
+and 60 SVGs. All 66 original SVG files remain available, including the six whose
+catalog entries now select WebPs. Their distinct origins are documented below.
+
+## Original SVG illustrations
+
+These 66 transparent SVGs are original, code-authored botanical illustrations made for this portfolio's local photo-planting playground. The paths, leaf shapes, flower shapes, branch arrangements and colour palettes were written for this project. Repeated leaves and florets use deterministic coordinate placement. No third-party photographs, cutout packs, traced artwork, stock assets, or generative-image output are included in these SVGs.
 
 Each SVG includes its own accessible title, description and local gradients. It has an individually fitted view box and proportional intrinsic dimensions, a transparent background, and no external fonts, images, scripts or network references. All 66 viewports were measured from rendered alpha, including strokes, and retain about 1.5 SVG units of clear padding on each edge. The original 14 drawings were not redrawn; only their viewport and intrinsic dimensions changed. The illustrations show complete above-ground plant forms, with the base near the bottom of the canvas.
 
@@ -155,3 +162,45 @@ node scripts/crop_plant_expansion.cjs
 The SVG contents remain ordinary local paths and gradients, usable without
 JavaScript, external image services or fonts. This generator is a development
 helper; it is not loaded by the portfolio.
+
+## AI-generated photorealistic raster illustrations
+
+The following illustrations were created as transparent PNGs with OpenAI's
+image-generation tool for this portfolio's planting mockups and are delivered
+as lossless WebP files. They are generated visual representations,
+**not photographs of real specimens, cutouts from real-plant photographs, or
+botanical/reference photographs**. They must not be used to identify a plant or
+verify cultivar details. A realistic texture does not establish mature size,
+planting distance, seasonal appearance, hardiness or site suitability.
+
+No third-party reference image pixels were copied into these files. Generated
+outputs were saved locally with their transparency preserved. The existing SVGs
+listed below remain available; selecting a new WebP in the catalog does not
+remove the vector source.
+
+Original generated PNGs are retained in `/workspace/generated_images/`; they are
+not duplicated in the shipped `dist` folder. The lossless conversion preserved
+each image's dimensions, every alpha value, and RGB values at all pixels with
+nonzero alpha. Only invisible RGB values below zero alpha may differ. This is
+format conversion only, not an alteration of the visible artwork. The seven
+files total 12,529,768 bytes instead of 18,306,912 PNG bytes (31.6% smaller).
+
+| Delivered WebP file | Intended visual representation | Intrinsic pixels | Retained original SVG |
+| --- | --- | --- | --- |
+| `photo/canadian-serviceberry.webp` | Canadian serviceberry — *Amelanchier canadensis* | 1098 × 1432 | New entry; no prior SVG |
+| `photo/green-velvet-boxwood.webp` | Green Velvet boxwood — *Buxus* 'Green Velvet' | 1428 × 1101 | `green-velvet-boxwood.svg` |
+| `photo/english-lavender.webp` | English lavender — *Lavandula angustifolia* | 1374 × 1145 | `english-lavender.svg` |
+| `photo/feather-reed-grass.webp` | Karl Foerster feather reed grass — *Calamagrostis × acutiflora* 'Karl Foerster' | 1215 × 1295 | `feather-reed-grass.svg` |
+| `photo/fragrant-bouquet-hosta.webp` | Fragrant Bouquet hosta — *Hosta* 'Fragrant Bouquet' | 1536 × 1024 | `fragrant-bouquet-hosta.svg` |
+| `photo/bigleaf-hydrangea.webp` | Bigleaf hydrangea — *Hydrangea macrophylla* | 1448 × 1086 | `bigleaf-hydrangea.svg` |
+| `photo/endless-summer-hydrangea.webp` | Endless Summer hydrangea — *Hydrangea macrophylla*, unspecified series selection | 1448 × 1086 | `endless-summer-hydrangea.svg` |
+
+The serviceberry common/botanical name was checked against
+[NC State Extension — Amelanchier canadensis](https://plants.ces.ncsu.edu/plants/amelanchier-canadensis/).
+Only the name was used for this new entry; the reference photos were not reused,
+and no care values or recommendation eligibility were inferred from the image.
+The six existing plant names retain their already documented source references.
+The bigleaf hydrangea is a species-level representation, and the Endless Summer
+image represents an unspecified series selection; neither image identifies or
+proves a particular cultivar. The assets do not change either entry's name or
+care metadata.

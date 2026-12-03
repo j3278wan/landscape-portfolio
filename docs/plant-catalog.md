@@ -4,19 +4,51 @@
 `window.PlaygroundPlants` for the sample garden, photo editor and local
 recommendation matcher. It requires no build step or remote data request.
 
-The current library contains **66 entries**: the original 14 illustrations and
-52 additions based on the visible plant names in the user's three spreadsheet
-screenshots. The screenshot transcription contains one further recognizable
+The current library contains **67 entries**: the original 14 plants, 52
+additions based on the visible names in the user's three spreadsheet
+screenshots, and a Canadian serviceberry added during the visual-quality
+iteration. The screenshot transcription contains one further recognizable
 concept, Black-eyed Susan, which uses the existing representative Goldsturm
 entry. Repeated screenshot rows are not added twice. The original Google Sheet
 and oversized PDF have not been imported as structured data; this is a
 screenshot-based expansion, not a claim of reading unseen spreadsheet rows.
 
-All 66 entries can be chosen manually in the shared library. **Only the original
-14 currently carry verified care tags.** The 52 additions intentionally omit
+All 67 entries can be chosen manually in the shared library. **Only the original
+14 currently carry verified care tags.** The other 53 entries intentionally omit
 `care` and `careSources`, so the recommendation matcher cannot present them as
 matches for light or maintenance constraints. Their separate `referenceSources`
 verify naming and provide visual reference pages, not site-suitability ratings.
+
+## Photorealistic visual assets
+
+The catalog now selects **7 transparent WebPs and 60 original SVGs**. The WebPs
+live under `dist/assets/plants/photo/`: Canadian serviceberry, Green Velvet boxwood,
+English lavender, Karl Foerster feather reed grass, Fragrant Bouquet hosta,
+bigleaf hydrangea and an unspecified Endless Summer hydrangea selection.
+These are **AI-generated photorealistic illustrations**, created with the image
+generation tool for visual mockups. They are not real-plant photographs,
+photographic cutouts, botanical identification records or proof of a cultivar's
+appearance. Their realistic texture does not change the catalog's evidence
+rules or establish real-world size. The six existing plants keep their stable
+IDs; their original SVGs remain available in `dist/assets/plants/`.
+
+The generated PNG originals are retained in the generation workspace
+(`/workspace/generated_images/`), not shipped a second time in `dist`.
+The site serves lossless WebP conversions: dimensions, all alpha values and
+visible RGB pixels were checked against the PNG originals and match exactly.
+The encoder may change invisible RGB values beneath fully transparent pixels;
+that does not change the visible imagery. This is a delivery-format conversion,
+not a crop, retouch or new generation.
+
+Canadian serviceberry is a species-level entry, `Amelanchier canadensis`. Its
+common and botanical names were verified against the
+[NC State Extension Plant Toolbox](https://plants.ces.ncsu.edu/plants/amelanchier-canadensis/).
+The source's photographs were not downloaded, traced or reused. No care tags
+were added: serviceberry is manually selectable and cannot be returned by the
+light/maintenance matcher. It is separate from the screenshot-derived list.
+
+WebP dimensions, generation provenance and the retained SVG paths are recorded
+in [`SOURCES.md`](../dist/assets/plants/SOURCES.md).
 
 ## Entry format
 
@@ -43,6 +75,9 @@ verify naming and provide visual reference pages, not site-suitability ratings.
 
 - `id` stays stable when labels change; placed items refer to this ID.
 - `asset` is relative to `dist/playground.html`, including when opened from disk.
+  It can reference an original SVG or an AI-generated transparent WebP.
+- `artworkType: 'ai-generated-visualization'` marks generated raster artwork; it is
+  not evidence of botanical identity, cultivar appearance or care suitability.
 - `defaultWidth` is a starting fraction of the displayed photo width. It is not
   mature width, planting distance, or real-world scale.
 - `care.light` contains only supported values: `full-sun`, `part-shade`, `shade`.
@@ -222,8 +257,10 @@ create multiple library entries.
 
 1. Confirm the taxon and cultivar from the supplied source list. Keep unresolved
    names separate until they can be identified; do not invent a cultivar.
-2. Add an original or appropriately licensed transparent SVG in
-   `dist/assets/plants/`, with an accessible title and no external resources.
+2. Add an original or appropriately licensed transparent SVG, WebP or PNG in
+   `dist/assets/plants/`. Include an accessible title in SVGs, keep resources
+   local, and document the media type and provenance. Clearly label any
+   AI-generated artwork as a visualization rather than a photograph.
 3. Add a unique catalog entry. Copy existing field names; keep unsupported care
    fields absent until checked.
 4. Consult the exact taxon's authoritative care entry. Add its URL, the

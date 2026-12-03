@@ -59,6 +59,10 @@ class PreviewCatalogTests(unittest.TestCase):
             (dist / "projects").mkdir(parents=True)
             svg = '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 2L1 0L2 2"/></svg>'
             (dist / "assets/plants/fern.svg").write_text(svg, encoding="utf-8")
+            (dist / "assets/playground").mkdir()
+            bed_svg = '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0Q2 1 0 2Z"/></svg>'
+            (dist / "assets/playground/bed-left.svg").write_text(bed_svg, encoding="utf-8")
+            (dist / "playground/photo-editor.js").write_text("const bed = {asset:'assets/playground/bed-left.svg'}; const photo = 'blob:null/local-photo';", encoding="utf-8")
             catalog = '''window.PlaygroundPlants = [
 {id:'fern', asset:'assets/plants/fern.svg', defaultWidth:0.18},
 {"asset":"assets/plants/fern.svg"}, {'asset':'assets/plants/fern.svg'}
@@ -75,13 +79,14 @@ class PreviewCatalogTests(unittest.TestCase):
             (dist / "playground.html").write_text('''<html><head><title>Playground</title></head><body>
 <img src="assets/plants/fern.svg" alt="Fern">
 <script src="playground/plant-catalog.js"></script>
+<script src="playground/photo-editor.js"></script>
 <a href="index.html">Home</a><a href="projects/pool-garden.html#design">Poolside</a>
 <a href="mailto:Jessie.wg718@Gmail.com">Email</a>
 </body></html>''')
             routes = {str((dist / filename).resolve()): route for route, filename in pages.items()}
             with patch.multiple(preview, DIST=dist, PAGE_FILES=pages, ROUTES=routes, ASSETS={}, ASSET_KEYS={}):
                 output = root / "preview.html"
-                self.assertEqual(preview.build(output), (3, 1))
+                self.assertEqual(preview.build(output), (3, 2))
 
             # Inspect the actual single-file payload, not just the substitution
             # helper: it must include the SVG bytes and a token usable by the
@@ -98,12 +103,16 @@ class PreviewCatalogTests(unittest.TestCase):
             self.assertIn("'asset':'__JESSIE_DATA_0__'", playground)
             self.assertIn('src="__JESSIE_DATA_0__"', playground)
             self.assertNotIn("assets/plants/fern.svg", playground)
+            self.assertNotIn("assets/playground/bed-left.svg", playground)
+            self.assertIn("asset:'__JESSIE_DATA_1__'", playground)
+            self.assertEqual(base64.b64decode(assets["1"]["base64"]).decode(), bed_svg)
+            self.assertIn("'blob:null/local-photo'", playground)
             self.assertIn('href="#/home" data-preview-route="home"', playground)
             self.assertIn('data-preview-route="poolside" data-preview-section="design"', playground)
             self.assertIn('href="mailto:Jessie.wg718@Gmail.com"', playground)
             self.assertEqual(catalog_path.read_text(encoding="utf-8"), catalog)
 
-    def test_only_catalog_local_assets_are_rewritten(self):
+    def test_only_known_local_asset_definitions_are_rewritten(self):
         with TemporaryDirectory() as directory:
             dist = Path(directory)
             (dist / "playground").mkdir()

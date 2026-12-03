@@ -29,14 +29,14 @@
     <div class="playground-modes">
       <div class="playground-intro"><h1>Planting <em>Playground.</em></h1><p>Try the example backyard, or bring your own photo. Find a plant and make it yours.</p></div>
       <div class="playground-actions">
-        <button type="button" id="guide-open" class="photo-button guide-trigger" aria-haspopup="dialog" aria-controls="guide-dialog"><span aria-hidden="true">▷</span> Watch 30s guide</button>
+        <button type="button" id="guide-open" class="photo-button guide-trigger" aria-haspopup="dialog" aria-controls="guide-dialog"><span aria-hidden="true">▷</span> Watch 50s guide</button>
       <div class="mode-buttons" role="group" aria-label="Playground mode">
         <button type="button" id="playground-mode-sample" aria-pressed="true" aria-controls="photo-panel">Example backyard</button>
         <button type="button" id="playground-mode-photo" aria-pressed="false" aria-controls="photo-panel">Use my backyard photo</button>
       </div>
       </div>
     </div>
-    <img id="example-backyard-source" src="assets/playground/example-backyard.svg" width="1600" height="1000" alt="" hidden>
+    <img id="example-backyard-source" src="assets/playground/example-backyard.png" width="1448" height="1086" alt="" hidden>
     <div class="playground-studio">
       <div class="canvas-column">
         <!-- Both modes use the photo editor below. This empty node preserves the mode adapter contract. -->
@@ -60,21 +60,21 @@
           </div>
           <div id="photo-workspace" class="photo-workspace">
             <div id="photo-stage" class="photo-stage" tabindex="0" role="group" aria-label="Backyard planting canvas" aria-describedby="photo-canvas-help">
-              <img id="backyard-photo" src="assets/playground/example-backyard.svg" width="1600" height="1000" alt="Illustrated example backyard with a lawn, fence and open planting borders" draggable="false">
+              <img id="backyard-photo" src="assets/playground/example-backyard.png" width="1448" height="1086" alt="Generated photorealistic example of an empty backyard with a lawn, timber fence and concrete patio" draggable="false">
               <div id="photo-plants"></div>
             </div>
-            <div class="canvas-caption"><span id="photo-kind" class="mockup-label">Example backyard illustration · not to scale</span><span id="photo-summary">0 plants</span></div>
+            <div class="canvas-caption"><span id="photo-kind" class="mockup-label">Generated example backyard · not to scale</span><span id="photo-summary">0 plants</span></div>
           </div>
           <div class="selection-panel">
             <fieldset id="selection-controls" class="selection-controls" disabled>
-              <legend>02 / ADJUST YOUR PLANT</legend>
-              <span id="selected-plant-name" class="selected-name">Select a placed plant</span>
+              <legend>02 / ADJUST YOUR SELECTION</legend>
+              <span id="selected-plant-name" class="selected-name">Select a plant or bed</span>
               <div class="size-control"><label for="plant-size">Visual size <output id="plant-size-output" for="plant-size">18%</output></label><input id="plant-size" type="range" min="5" max="50" step="1" value="18" aria-label="Selected plant size"></div>
               <button type="button" id="remove-plant" class="photo-button">Remove plant</button>
             </fieldset>
             <div class="editor-actions">
               <button type="button" id="undo-photo" class="photo-button" disabled>Undo</button>
-              <button type="button" id="reset-photo" class="photo-button" disabled>Reset plants</button>
+              <button type="button" id="reset-photo" class="photo-button" disabled>Reset layout</button>
             </div>
           </div>
           <div class="photo-help">
@@ -83,7 +83,7 @@
           </div>
           <p id="photo-status" class="photo-status" role="status" aria-live="polite">Loading the example backyard…</p>
           <details class="editor-guide"><summary>Editing tips, privacy &amp; keyboard shortcuts</summary><p class="photo-guidance">Keyboard: select a plant, then use “Place in centre”. Focus a placed plant and use arrow keys to move it. Delete removes it; Ctrl/⌘ + Z undoes a change.</p>
-          <p class="photo-guidance">Example and personal-photo layouts stay separate while you switch views. Reset clears plants in the current view. Your uploaded photo stays in this tab; refreshing clears your photo and edits.</p></details>
+          <p class="photo-guidance">Example and personal-photo layouts stay separate while you switch views. Reset clears plants and beds in the current view. Your selected photo stays in this tab; refreshing clears your photo and edits.</p></details>
         </div>
 
         </section>
@@ -94,10 +94,19 @@
         <div class="plant-search-row"><input id="plant-search" type="search" placeholder="Try hydrangea or Echinacea" autocomplete="off" spellcheck="false" aria-controls="plant-results"><button type="button" id="recommend-toggle" class="photo-button recommend-toggle" aria-expanded="false" aria-controls="recommend-panel">✦ AI plant finder</button></div>
         <div id="recommend-panel" hidden></div>
         <p id="plant-library-status" class="library-tip" role="status" aria-live="polite">Choose a plant, then place it in the backyard. Both views use the same plant library.</p>
+        <details id="bed-tools" class="bed-tools">
+          <summary>Planting beds</summary>
+          <p>Choose a curved soil bed, then place it on the canvas. Add plants over it. Finish placing to select and move a bed.</p>
+          <div class="bed-options" role="group" aria-label="Curved planting bed shapes">
+            <button type="button" class="bed-option" data-bed-id="bed-left" aria-pressed="false"><img src="assets/playground/bed-left.svg" width="334" height="244" alt="" draggable="false"><span>Left curved bed</span></button>
+            <button type="button" class="bed-option" data-bed-id="bed-right" aria-pressed="false"><img src="assets/playground/bed-right.svg" width="639" height="531" alt="" draggable="false"><span>Right curved bed</span></button>
+          </div>
+          <p class="bed-note">Two editable preview shapes · up to 6 beds per canvas.</p>
+        </details>
         <div id="plant-results" class="plant-results" role="group" aria-label="Plant search results"></div>
         <p id="plant-empty" class="plant-empty" hidden>No plants found. Try a common or botanical name.</p>
         <div class="placement-actions"><button type="button" id="place-center" class="photo-button primary" disabled>Place in centre</button><button type="button" id="cancel-placement" class="photo-button" disabled>Finish placing</button></div>
-        <p class="library-note">Original plant illustrations. A visual mockup, not a to-scale plan.</p>
+        <p class="library-note">Plant representations · visual mockup, not to scale.</p>
       </aside>
     </div>
     <noscript><p class="no-script">Plant placement and the video guide need JavaScript. You can still view the example backyard and return to the portfolio.</p></noscript>
@@ -108,7 +117,7 @@
       <button id="guide-close" type="button" class="photo-button guide-close" autofocus aria-label="Close video guide">Close <span aria-hidden="true">×</span></button>
     </div>
     <p id="guide-description" class="guide-description">Watch a short demonstration, then try it on the example backyard or your own photo.</p>
-    <video id="guide-video" class="guide-video" controls playsinline muted preload="none" poster="assets/playground/walkthrough-poster.jpg" width="1440" height="900" aria-label="Thirty-second demonstration of uploading a photo, placing plants and adjusting a layout">
+    <video id="guide-video" class="guide-video" controls playsinline muted preload="none" poster="assets/playground/walkthrough-poster.jpg" width="1440" height="900" aria-label="Fifty-second demonstration of choosing a photo and arranging layered planting along both sides of a lawn">
       <source src="assets/playground/walkthrough.mp4" type="video/mp4">
       Your browser cannot play this video. Follow the steps below to try the planner.
     </video>

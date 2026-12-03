@@ -49,15 +49,15 @@ def main():
     with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as bundle:
         for name in documents:
             bundle.write(output / name, name)
-        bundle.write(preview.ROOT / 'tests/fixtures/synthetic-backyard.png', 'sample-backyard.png')
+        bundle.write(preview.DIST / 'assets/playground/example-backyard.png', 'sample-backyard.png')
         bundle.write(preview.DIST / 'assets/REACT-BITS-LICENSE.txt', 'REACT-BITS-LICENSE.txt')
         bundle.writestr('START-HERE.txt', '''Unpublished Home + Planting Playground preview
 
 1. Unzip this folder and open index.html. This is the NEW homepage preview.
-2. Move/click over the white JESSIE WANG particles. Try the larger Playground entrance.
+2. Move over the white JESSIE WANG particles for a local enlargement effect. Try the larger Playground entrance.
 3. Practice in Example backyard, or select Use my backyard photo.
-4. sample-backyard.png is a synthetic test image, not a client's photograph.
-5. Watch 30s guide opens the real interface recording, with playback controls.
+4. sample-backyard.png is an AI-generated example based on a supplied reference, not a client project photograph.
+5. Watch 50s guide opens the real interface recording, with playback controls.
 6. Plant finder defaults to a labelled local demo, not a live AI model.
 
 Keep index.html and playground.html together. Back to portfolio returns to this

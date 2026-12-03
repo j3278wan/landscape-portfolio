@@ -65,12 +65,13 @@ def css_source(path: Path) -> str:
 
 def script_source(path: Path, page: Path) -> str:
     source = path.read_text(encoding="utf-8")
-    if path.resolve() != (DIST / "playground/plant-catalog.js").resolve():
+    asset_scripts = ("playground/plant-catalog.js", "playground/photo-editor.js")
+    if path.resolve() not in {(DIST / name).resolve() for name in asset_scripts}:
         return source
 
-    # The catalog's literal asset fields become <img> URLs at runtime. Like
+    # Plant and bed literal asset fields become <img> URLs at runtime. Like
     # those images, resolve them against playground.html, not the JS directory.
-    # Limit this rewrite to the catalog; photo-picker blob URLs and other
+    # Limit this rewrite to known asset definitions; photo-picker blob URLs and other
     # JavaScript strings must retain their normal browser behavior.
     def substitute(match: re.Match) -> str:
         resource = local_path(match.group(3), page)

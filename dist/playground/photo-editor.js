@@ -23,9 +23,18 @@
 
   const catalogue = Array.isArray(window.PlaygroundPlants) ? window.PlaygroundPlants : [];
   const species = new Map(catalogue.map((plant) => [plant.id, plant]));
+  // Beds are manual composition layers, not plants or AI recommendations.
+  const beds = new Map([
+    ['bed-left', { id: 'bed-left', commonName: 'Left curved bed', asset: 'assets/playground/bed-left.svg', defaultWidth: .23 }],
+    ['bed-right', { id: 'bed-right', commonName: 'Right curved bed', asset: 'assets/playground/bed-right.svg', defaultWidth: .44 }]
+  ]);
+  const definition = (id) => species.get(id) || beds.get(id);
+  const assetId = (item) => item?.assetId || item?.plantId;
+  const kindOf = (item) => item.kind === 'bed' ? 'bed' : 'plant';
   const aspectRatios = new Map();
-  const plantNodes = new Map();
+  const elementNodes = new Map();
   const MAX_PLANTS = 48;
+  const MAX_BEDS = 6;
   const MAX_HISTORY = 60;
   const MAX_BYTES = 20 * 1024 * 1024;
   const DRAG_TYPE = 'application/x-jessie-plant';
@@ -46,18 +55,19 @@
   let loading = false;
   let loadVersion = 0;
   let pendingUrl = null;
-  let plantDrag = null;
+  let itemDrag = null;
   let canvasTap = null;
   let sizeEdit = null;
-  let draggedSpecies = null;
+  let draggedAssetId = null;
   let initialized = false;
 
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const copyScene = () => ({ items: scene.items.map((item) => ({ ...item })), selectedId: scene.selectedId });
-  const selectedPlant = () => scene.items.find((item) => item.id === scene.selectedId);
+  const selectedItem = () => scene.items.find((item) => item.id === scene.selectedId);
   const sameScene = (before) => JSON.stringify(before.items) === JSON.stringify(scene.items);
   const announce = (message) => { ui.status.textContent = message; };
   const getMode = () => document.body.dataset.playgroundMode === 'photo' ? 'photo' : 'sample';
+  const countKind = (kind) => scene.items.filter((item) => kindOf(item) === kind).length;
 
   function announceShared(message) {
     const target = libraryStatus || ui.status;
@@ -68,9 +78,12 @@
     return {
       mode: getMode(),
       armedId,
-      count: scene.items.length,
+      armedKind: armedId ? (beds.has(armedId) ? 'bed' : 'plant') : null,
+      count: countKind('plant'),
+      bedCount: countKind('bed'),
       hasPhoto: !!photo,
-      canPlace: !!photo && !loading && !!armedId && scene.items.length < MAX_PLANTS
+      canPlace: !!photo && !loading && !!armedId && (beds.has(armedId)
+        ? countKind('bed') < MAX_BEDS : countKind('plant') < MAX_PLANTS)
     };
   }
 
@@ -82,6 +95,9 @@
     ui.cancel.disabled = !state.armedId;
     ui.results.querySelectorAll('[data-plant-id]').forEach((button) => {
       button.setAttribute('aria-pressed', String(button.dataset.plantId === state.armedId));
+    });
+    document.querySelectorAll('#bed-tools [data-bed-id]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.bedId === state.armedId));
     });
   }
 
@@ -105,11 +121,11 @@
     // Assets have tightly cropped viewBoxes. Their natural ratio describes the
     // visible plant, rather than an invisible square around its artwork. Width
     // remains a fraction of the photo even when an illustration is very tall.
-    return { min: .05, max: .5, heightPerWidth: photoAspect / assetAspect };
+    return { min: .05, max: beds.has(plantId) ? 1 : .5, heightPerWidth: photoAspect / assetAspect };
   }
 
   function fitToPhoto(item) {
-    const limits = sizeLimits(item.plantId);
+    const limits = sizeLimits(assetId(item));
     const width = clamp(item.width, limits.min, limits.max);
     const height = width * limits.heightPerWidth;
     // An anchor may reach the left/right edge: half a plant can be clipped,
@@ -130,7 +146,7 @@
     aspectRatios.set(plantId, ratio);
     // A late image decode can update size guidance, but must not move or resize
     // a plant behind the user's back or create a phantom undo operation.
-    if (selectedPlant()?.plantId === plantId) updateControls();
+    if (assetId(selectedItem()) === plantId) updateControls();
   }
 
   function replaceItem(next) {
@@ -138,7 +154,7 @@
   }
 
   function updateControls() {
-    const selected = selectedPlant();
+    const selected = selectedItem();
     const ready = !!photo && !loading;
     const ownPhoto = getMode() === 'photo';
     ui.photoPanel.classList.toggle('has-photo', !!photo);
@@ -149,15 +165,17 @@
     document.querySelectorAll('[data-photo-only]').forEach((element) => { element.hidden = !ownPhoto; });
     if (byId('photo-title')) byId('photo-title').textContent = ownPhoto ? 'Your backyard' : 'Example backyard';
     if (byId('photo-kind')) byId('photo-kind').textContent = ownPhoto
-      ? 'Your photo · visual mockup, not to scale' : 'Example backyard illustration · not to scale';
+      ? 'Your photo · visual mockup, not to scale' : 'Generated example backyard · not to scale';
     ui.controls.disabled = !selected || !ready;
     ui.undo.disabled = !ready || !history.length;
     ui.reset.disabled = !ready || !scene.items.length;
     ui.stage.setAttribute('aria-busy', String(loading));
     ui.stage.classList.toggle('is-placing', !!armedId && ready);
-    ui.selectedName.textContent = selected ? species.get(selected.plantId).commonName : 'No plant selected';
+    ui.selectedName.textContent = selected ? definition(assetId(selected)).commonName : 'No item selected';
+    ui.removePlant.textContent = selected && kindOf(selected) === 'bed' ? 'Remove bed' : 'Remove plant';
+    ui.size.setAttribute('aria-label', selected && kindOf(selected) === 'bed' ? 'Selected bed size' : 'Selected plant size');
     if (selected) {
-      const limits = sizeLimits(selected.plantId);
+      const limits = sizeLimits(assetId(selected));
       ui.size.min = String(limits.min * 100);
       ui.size.max = String(limits.max * 100);
       ui.size.step = '0.1';
@@ -169,26 +187,33 @@
       ui.sizeOutput.value = '18%';
       ui.sizeOutput.textContent = '18%';
     }
+    const plantCount = countKind('plant');
+    const bedCount = countKind('bed');
     ui.summary.textContent = photo
-      ? `${scene.items.length} ${scene.items.length === 1 ? 'plant' : 'plants'} · ${MAX_PLANTS} maximum`
+      ? `${plantCount} ${plantCount === 1 ? 'plant' : 'plants'}${bedCount ? ` · ${bedCount} ${bedCount === 1 ? 'bed' : 'beds'}` : ''} · ${MAX_PLANTS} plants / ${MAX_BEDS} beds maximum`
       : ownPhoto ? 'Choose a backyard photo to begin.' : 'Opening the example backyard…';
     updateSharedControls();
   }
 
-  function renderPlants() {
+  function renderScene() {
     const present = new Set(scene.items.map((item) => item.id));
-    plantNodes.forEach((node, id) => {
-      if (!present.has(id)) { node.remove(); plantNodes.delete(id); }
+    elementNodes.forEach((node, id) => {
+      if (!present.has(id)) { node.remove(); elementNodes.delete(id); }
     });
-    scene.items.forEach((item, index) => {
-      let node = plantNodes.get(item.id);
-      const plant = species.get(item.plantId);
+    // Soil remains underneath every plant, even when a bed was added later.
+    const ordered = [...scene.items].sort((a, b) => Number(kindOf(a) !== 'bed') - Number(kindOf(b) !== 'bed'));
+    ordered.forEach((item, index) => {
+      let node = elementNodes.get(item.id);
+      const plant = definition(assetId(item));
+      const isBed = kindOf(item) === 'bed';
       if (!node) {
         node = document.createElement('button');
         node.type = 'button';
-        node.className = 'photo-plant';
+        node.className = `photo-element ${isBed ? 'photo-bed' : 'photo-plant'}`;
         node.dataset.instanceId = item.id;
-        node.dataset.plantId = item.plantId;
+        node.dataset.kind = isBed ? 'bed' : 'plant';
+        if (isBed) node.dataset.bedId = assetId(item);
+        else node.dataset.plantId = assetId(item);
         node.draggable = false;
         node.style.position = 'absolute';
         node.style.transform = 'translate(-50%, -100%)';
@@ -204,9 +229,9 @@
         image.style.pointerEvents = 'none';
         image.addEventListener('load', () => readAssetRatio(plant.id, image));
         node.append(image);
-        attachPlantEvents(node, item.id);
+        attachItemEvents(node, item.id);
         ui.plants.append(node);
-        plantNodes.set(item.id, node);
+        elementNodes.set(item.id, node);
       }
       node.dataset.x = String(item.x);
       node.dataset.y = String(item.y);
@@ -214,18 +239,21 @@
       node.style.left = `${item.x * 100}%`;
       node.style.top = `${item.y * 100}%`;
       node.style.width = `${item.width * 100}%`;
-      node.style.zIndex = String(index + 1);
+      node.style.zIndex = String(isBed ? index + 1 : MAX_BEDS + index + 1);
+      // A soil layer must not intercept the next planting tap. Finish placing
+      // to select or drag a bed; resizing a selected bed remains available.
+      node.style.pointerEvents = isBed && armedId ? 'none' : 'auto';
       node.classList.toggle('is-selected', item.id === scene.selectedId);
       node.setAttribute('aria-pressed', String(item.id === scene.selectedId));
     });
     updateControls();
   }
 
-  function choosePhotoSpecies(id) {
+  function armElement(id) {
     finishSizeEdit();
     armedId = id;
     scene.selectedId = null;
-    renderPlants();
+    renderScene();
   }
 
   function showActiveCanvas() {
@@ -243,12 +271,41 @@
       return false;
     }
     const name = species.get(id).commonName;
-    choosePhotoSpecies(id);
+    armElement(id);
     announceShared(photo ? `${name} selected. Click the canvas or use Place in centre.` : `${name} selected. Choose a backyard photo to place it.`);
     // On a small screen the shared library may be below the canvas. Bring the
     // armed destination back into view, but leave the actual placement to a tap.
     if (scroll) showActiveCanvas();
     return true;
+  }
+
+  function selectBed(id, { scroll = true } = {}) {
+    if (!beds.has(id)) return false;
+    armElement(id);
+    announceShared(`${beds.get(id).commonName} selected. Click a spot or use Place in centre. Finish placing to move the bed.`);
+    if (scroll) showActiveCanvas();
+    return true;
+  }
+
+  function attachLibraryDrag(button, id, choose) {
+    button.draggable = true;
+    button.addEventListener('dragstart', (event) => {
+      if (!photo || loading) {
+        event.preventDefault();
+        announceShared(getMode() === 'sample' ? 'Please wait for the example backyard to open.' : 'Choose a backyard photo before dragging an item.');
+        return;
+      }
+      if (!choose(id, { scroll: false })) { event.preventDefault(); return; }
+      draggedAssetId = id;
+      event.dataTransfer.setData(DRAG_TYPE, id);
+      event.dataTransfer.setData('text/plain', id);
+      event.dataTransfer.effectAllowed = 'copy';
+    });
+    button.addEventListener('dragend', () => {
+      draggedAssetId = null;
+      ui.stage.classList.remove('is-drag-over');
+      updateSharedControls();
+    });
   }
 
   function renderCatalogue() {
@@ -281,24 +338,7 @@
       botanical.textContent = plant.botanicalName;
       button.append(image, common, botanical);
       button.addEventListener('click', () => selectPlant(plant.id));
-      button.addEventListener('dragstart', (event) => {
-        if (!photo || loading) {
-          event.preventDefault();
-          announceShared(getMode() === 'sample' ? 'Please wait for the example backyard to open.' : 'Choose a backyard photo before dragging a plant.');
-          return;
-        }
-        // Native dragging must not scroll the drop destination mid-gesture.
-        if (!selectPlant(plant.id, { scroll: false })) { event.preventDefault(); return; }
-        draggedSpecies = plant.id;
-        event.dataTransfer.setData(DRAG_TYPE, plant.id);
-        event.dataTransfer.setData('text/plain', plant.id);
-        event.dataTransfer.effectAllowed = 'copy';
-      });
-      button.addEventListener('dragend', () => {
-        draggedSpecies = null;
-        ui.stage.classList.remove('is-drag-over');
-        updateSharedControls();
-      });
+      attachLibraryDrag(button, plant.id, selectPlant);
       ui.results.append(button);
     });
     ui.noResults.hidden = matches.length > 0;
@@ -306,34 +346,36 @@
     ui.resultCount.textContent = `${matches.length} ${matches.length === 1 ? 'plant' : 'plants'} found`;
   }
 
-  function addPlant(plantId, point) {
-    if (!photo || loading || !species.has(plantId)) return;
+  function addItem(id, point) {
+    if (!photo || loading || !definition(id)) return;
     finishSizeEdit();
-    if (scene.items.length >= MAX_PLANTS) {
-      announce(`This canvas already has ${MAX_PLANTS} plants. Remove one before adding another.`);
+    const kind = beds.has(id) ? 'bed' : 'plant';
+    const maximum = kind === 'bed' ? MAX_BEDS : MAX_PLANTS;
+    if (countKind(kind) >= maximum) {
+      announce(`This canvas already has ${maximum} ${kind}s. Remove one before adding another.`);
       return;
     }
     const before = copyScene();
-    const plant = species.get(plantId);
-    const item = fitToPhoto({ id: `plant-${nextId++}`, plantId, x: point.x, y: point.y, width: plant.defaultWidth || .18 });
+    const plant = definition(id);
+    const item = fitToPhoto({ id: `${kind}-${nextId++}`, assetId: id, kind, x: point.x, y: point.y, width: plant.defaultWidth || .18 });
     scene.items.push(item);
     scene.selectedId = item.id;
     remember(before);
-    renderPlants();
-    announce(`${plant.commonName} added. Drag it to move, or adjust its size below.`);
+    renderScene();
+    announce(kind === 'bed' ? `${plant.commonName} added. Adjust its size below, or finish placing to select and move the bed.` : `${plant.commonName} added. Drag it to move, or adjust its size below.`);
   }
 
   function removeSelected() {
     finishSizeEdit();
-    const selected = selectedPlant();
+    const selected = selectedItem();
     if (!selected || loading) return;
     const before = copyScene();
     scene.items = scene.items.filter((item) => item.id !== selected.id);
     scene.selectedId = null;
     remember(before);
-    renderPlants();
+    renderScene();
     ui.stage.focus({ preventScroll: true });
-    announce(`${species.get(selected.plantId).commonName} removed. Use Undo to bring it back.`);
+    announce(`${definition(assetId(selected)).commonName} removed. Use Undo to bring it back.`);
   }
 
   function finishSizeEdit(cancel = false) {
@@ -342,22 +384,22 @@
     sizeEdit = null;
     if (cancel) scene = before;
     else remember(before);
-    renderPlants();
+    renderScene();
   }
 
-  function finishPlantDrag(cancel = false) {
-    if (!plantDrag) return;
-    const drag = plantDrag;
-    plantDrag = null;
+  function finishItemDrag(cancel = false) {
+    if (!itemDrag) return;
+    const drag = itemDrag;
+    itemDrag = null;
     if (cancel) scene = drag.before;
     else remember(drag.before);
     if (drag.node.hasPointerCapture(drag.pointerId)) drag.node.releasePointerCapture(drag.pointerId);
-    renderPlants();
-    if (cancel) announce('Move cancelled. The plant is back in its previous position.');
-    else if (!sameScene(drag.before)) announce('Plant moved. Use Undo to return to its previous position.');
+    renderScene();
+    if (cancel) announce('Move cancelled. The item is back in its previous position.');
+    else if (!sameScene(drag.before)) announce('Item moved. Use Undo to return to its previous position.');
   }
 
-  function attachPlantEvents(node, id) {
+  function attachItemEvents(node, id) {
     node.addEventListener('pointerdown', (event) => {
       if (loading || event.button !== 0 || event.isPrimary === false) return;
       event.preventDefault();
@@ -365,36 +407,36 @@
       finishSizeEdit();
       canvasTap = null;
       scene.selectedId = id;
-      const item = selectedPlant();
+      const item = selectedItem();
       if (!item) return;
       const point = photoPoint(event.clientX, event.clientY);
-      plantDrag = { pointerId: event.pointerId, node, before: copyScene(), offsetX: point.x - item.x, offsetY: point.y - item.y };
+      itemDrag = { pointerId: event.pointerId, node, before: copyScene(), offsetX: point.x - item.x, offsetY: point.y - item.y };
       try { node.setPointerCapture(event.pointerId); } catch (_) {
         // A pointer can be cancelled by the browser before capture is available.
-        plantDrag = null;
+        itemDrag = null;
       }
       node.focus({ preventScroll: true });
-      renderPlants();
+      renderScene();
     });
     node.addEventListener('pointermove', (event) => {
-      if (!plantDrag || plantDrag.pointerId !== event.pointerId) return;
+      if (!itemDrag || itemDrag.pointerId !== event.pointerId) return;
       event.preventDefault();
-      const item = selectedPlant();
+      const item = selectedItem();
       const point = photoPoint(event.clientX, event.clientY);
-      replaceItem(fitToPhoto({ ...item, x: point.x - plantDrag.offsetX, y: point.y - plantDrag.offsetY }));
-      renderPlants();
+      replaceItem(fitToPhoto({ ...item, x: point.x - itemDrag.offsetX, y: point.y - itemDrag.offsetY }));
+      renderScene();
     });
     node.addEventListener('pointerup', (event) => {
       event.stopPropagation();
-      if (plantDrag?.pointerId === event.pointerId) finishPlantDrag();
+      if (itemDrag?.pointerId === event.pointerId) finishItemDrag();
     });
-    node.addEventListener('pointercancel', () => finishPlantDrag(true));
-    node.addEventListener('lostpointercapture', () => { if (plantDrag?.node === node) finishPlantDrag(true); });
+    node.addEventListener('pointercancel', () => finishItemDrag(true));
+    node.addEventListener('lostpointercapture', () => { if (itemDrag?.node === node) finishItemDrag(true); });
     node.addEventListener('click', (event) => {
       event.stopPropagation();
       if (loading) return;
       scene.selectedId = id;
-      renderPlants();
+      renderScene();
     });
     node.addEventListener('keydown', (event) => {
       if (loading) return;
@@ -407,28 +449,28 @@
       event.preventDefault();
       finishSizeEdit();
       const before = copyScene();
-      const item = selectedPlant();
+      const item = selectedItem();
       const step = event.shiftKey ? .05 : .01;
       const [dx, dy] = directions[event.key];
       replaceItem(fitToPhoto({ ...item, x: item.x + dx * step, y: item.y + dy * step }));
       remember(before);
-      renderPlants();
+      renderScene();
     });
   }
 
   function undo() {
-    finishPlantDrag(true);
+    finishItemDrag(true);
     finishSizeEdit();
     if (!history.length || loading) return;
     scene = history.pop();
-    renderPlants();
+    renderScene();
     announce('Last change undone. The background has not changed.');
   }
 
   // A touch swipe on empty photo space remains a normal page scroll. A short,
   // stationary pointer tap is the only empty-canvas gesture that places a plant.
   ui.stage.addEventListener('pointerdown', (event) => {
-    if (!photo || loading || event.button !== 0 || event.isPrimary === false || event.target.closest('.photo-plant')) return;
+    if (!photo || loading || event.button !== 0 || event.isPrimary === false || event.target.closest('.photo-element')) return;
     canvasTap = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, started: performance.now(), scrollY: window.scrollY };
   });
   ui.stage.addEventListener('pointermove', (event) => {
@@ -438,17 +480,17 @@
     const tap = canvasTap;
     canvasTap = null;
     if (!tap || tap.id !== event.pointerId || tap.moved || performance.now() - tap.started > 800 || Math.abs(window.scrollY - tap.scrollY) > 2) return;
-    if (armedId) addPlant(armedId, photoPoint(event.clientX, event.clientY));
-    else { scene.selectedId = null; renderPlants(); }
+    if (armedId) addItem(armedId, photoPoint(event.clientX, event.clientY));
+    else { scene.selectedId = null; renderScene(); }
   });
   ui.stage.addEventListener('pointercancel', () => { canvasTap = null; });
   ui.stage.addEventListener('pointerleave', () => { canvasTap = null; });
   ui.stage.addEventListener('keydown', (event) => {
     if (event.target !== ui.stage || !armedId || !['Enter', ' '].includes(event.key)) return;
-    event.preventDefault(); addPlant(armedId, { x: .5, y: .65 });
+    event.preventDefault(); addItem(armedId, { x: .5, y: .65 });
   });
   ui.stage.addEventListener('dragover', (event) => {
-    if (!photo || loading || (!draggedSpecies && !event.dataTransfer.types.includes(DRAG_TYPE))) return;
+    if (!photo || loading || (!draggedAssetId && !event.dataTransfer.types.includes(DRAG_TYPE))) return;
     event.preventDefault();
     event.dataTransfer.dropEffect = 'copy';
     ui.stage.classList.add('is-drag-over');
@@ -458,32 +500,32 @@
   });
   ui.stage.addEventListener('drop', (event) => {
     ui.stage.classList.remove('is-drag-over');
-    const id = event.dataTransfer.getData(DRAG_TYPE) || draggedSpecies;
-    if (!id || !species.has(id)) return;
+    const id = event.dataTransfer.getData(DRAG_TYPE) || draggedAssetId;
+    if (!id || !definition(id)) return;
     event.preventDefault();
     armedId = id;
-    addPlant(id, photoPoint(event.clientX, event.clientY));
-    draggedSpecies = null;
+    addItem(id, photoPoint(event.clientX, event.clientY));
+    draggedAssetId = null;
   });
 
   ui.search.addEventListener('input', renderCatalogue);
   ui.placeCenter.addEventListener('click', () => {
-    if (armedId) addPlant(armedId, { x: .5, y: .65 });
+    if (armedId) addItem(armedId, { x: .5, y: .65 });
     updateSharedControls();
   });
   ui.cancel.addEventListener('click', () => {
     armedId = null;
-    updateControls();
-    announceShared('Placement finished. Select a placed plant to move or resize it.');
+    renderScene();
+    announceShared('Placement finished. Select a plant or bed to move or resize it.');
   });
   ui.size.addEventListener('input', () => {
-    const item = selectedPlant();
+    const item = selectedItem();
     if (!item || loading) return;
     if (!sizeEdit) sizeEdit = copyScene();
     replaceItem(fitToPhoto({ ...item, width: Number(ui.size.value) / 100 }));
-    renderPlants();
+    renderScene();
   });
-  ui.size.addEventListener('change', () => { finishSizeEdit(); announce('Plant size updated. Use Undo to restore its previous size.'); });
+  ui.size.addEventListener('change', () => { finishSizeEdit(); announce('Size updated. Use Undo to restore its previous size.'); });
   ui.size.addEventListener('blur', () => finishSizeEdit());
   ui.size.addEventListener('pointercancel', () => {
     finishSizeEdit(true);
@@ -493,13 +535,13 @@
   ui.undo.addEventListener('click', undo);
   ui.reset.addEventListener('click', () => {
     if (!photo || loading) return;
-    finishPlantDrag(true);
+    finishItemDrag(true);
     finishSizeEdit();
     const before = copyScene();
     scene = { items: [], selectedId: null };
     remember(before);
-    renderPlants();
-    announce('Plant layout cleared. The background is kept. Use Undo to restore the plants.');
+    renderScene();
+    announce('Plants and beds cleared. The background is kept. Use Undo to restore the layout.');
   });
 
   async function fileFormat(file) {
@@ -523,7 +565,7 @@
       ui.photo.src = photo.url;
       ui.photo.width = photo.width;
       ui.photo.height = photo.height;
-      ui.photo.alt = getMode() === 'sample' ? 'Example backyard illustration for trying plants' : 'Your selected backyard photo';
+      ui.photo.alt = getMode() === 'sample' ? 'Generated photorealistic empty backyard for trying plants' : 'Your selected backyard photo';
       ui.stage.style.setProperty('--photo-ratio', String(photo.width / photo.height));
     } else {
       ui.photo.removeAttribute('src');
@@ -557,7 +599,7 @@
     } finally {
       if (version === loadVersion) {
         loading = false;
-        renderPlants();
+        renderScene();
       }
     }
   }
@@ -565,7 +607,7 @@
   async function loadPhoto(file) {
     if (getMode() !== 'photo') return;
     const version = ++loadVersion;
-    finishPlantDrag(true);
+    finishItemDrag(true);
     finishSizeEdit();
     releasePendingUrl();
     loading = true;
@@ -595,19 +637,19 @@
       if (oldPhoto?.local) URL.revokeObjectURL(oldPhoto.url);
       scene = { items: [], selectedId: null };
       history.length = 0;
-      announce(armedId ? `Photo ready. Tap the photo to place ${species.get(armedId).commonName}.` : 'Photo ready. Choose a plant, then tap your photo or drag it into place.');
+      announce(armedId ? `Photo ready. Tap the photo to place ${definition(armedId).commonName}.` : 'Photo ready. Choose a plant or bed, then tap your photo or drag it into place.');
     } catch (error) {
       if (version === loadVersion) {
         const message = error instanceof Error && error.message && error.name !== 'EncodingError'
           ? error.message : 'We could not read this photo. Please choose another JPG, PNG, or WebP image.';
-        announce(`${message}${photo ? ' Your current photo and plants are unchanged.' : ''}`);
+        announce(`${message}${photo ? ' Your current photo and layout are unchanged.' : ''}`);
       }
     } finally {
       if (candidateUrl) URL.revokeObjectURL(candidateUrl);
       if (version === loadVersion) {
         pendingUrl = null;
         loading = false;
-        renderPlants();
+        renderScene();
       }
     }
   }
@@ -628,7 +670,7 @@
   ui.removePhoto.addEventListener('click', () => {
     if (getMode() !== 'photo') return;
     ++loadVersion;
-    finishPlantDrag(true);
+    finishItemDrag(true);
     sizeEdit = null;
     releasePendingUrl();
     if (photo?.local) URL.revokeObjectURL(photo.url);
@@ -638,9 +680,9 @@
     history.length = 0;
     showPhoto();
     ui.input.value = '';
-    renderPlants();
+    renderScene();
     ui.choose.focus({ preventScroll: true });
-    announce('Photo and plants removed from this tab. Choose another photo to start again.');
+    announce('Photo, plants and beds removed from this tab. Choose another photo to start again.');
   });
 
   function setMode(mode) {
@@ -650,10 +692,10 @@
       if (mode === 'sample' && !photo && !loading) loadExample();
       return true;
     }
-    finishPlantDrag(true);
+    finishItemDrag(true);
     finishSizeEdit();
     canvasTap = null;
-    draggedSpecies = null;
+    draggedAssetId = null;
     ui.stage.classList.remove('is-drag-over');
     // Switching during a decode cancels that pending replacement. A late async
     // callback is ignored, so it can never overwrite the other mode's canvas.
@@ -672,7 +714,7 @@
     ui.samplePanel.hidden = true;
     ui.photoPanel.hidden = false;
     showPhoto();
-    renderPlants();
+    renderScene();
     announce(sessions[mode].status || (mode === 'photo' ? 'Choose a photo to start your mockup.' : 'Opening the example backyard…'));
     initialized = true;
     if (mode === 'sample' && !photo) loadExample();
@@ -690,13 +732,13 @@
     const target = event.target instanceof Element ? event.target : null;
     if (target?.closest('dialog[open]')) return;
     if (event.key === 'Escape') {
-      if (plantDrag) finishPlantDrag(true);
+      if (itemDrag) finishItemDrag(true);
       else if (sizeEdit) finishSizeEdit(true);
       else {
         armedId = null;
         scene.selectedId = null;
-        renderPlants();
-        announce('Placement and selection cleared. Your plants are unchanged.');
+        renderScene();
+        announce('Placement and selection cleared. Your layout is unchanged.');
       }
     }
     const editingText = target && (target.isContentEditable || target.closest('textarea') ||
@@ -717,10 +759,22 @@
 
   // Recommendations may call selectPlant after an explicit user action. The
   // facade never inserts plants automatically and exposes no photo/file data.
-  window.PlaygroundEditor = Object.freeze({ selectPlant, getMode, setMode, getState });
+  window.PlaygroundEditor = Object.freeze({ selectPlant, selectBed, getMode, setMode, getState });
+
+  document.querySelectorAll('#bed-tools [data-bed-id]').forEach((button) => {
+    const id = button.dataset.bedId;
+    if (!beds.has(id)) return;
+    button.addEventListener('click', () => selectBed(id));
+    attachLibraryDrag(button, id, selectBed);
+    const image = button.querySelector('img');
+    if (image) {
+      image.addEventListener('load', () => readAssetRatio(id, image));
+      if (image.complete) readAssetRatio(id, image);
+    }
+  });
 
   ui.plants.style.pointerEvents = 'none';
   renderCatalogue();
-  renderPlants();
+  renderScene();
   setMode(document.body.dataset.playgroundMode === 'photo' ? 'photo' : 'sample');
 })();
