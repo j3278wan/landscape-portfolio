@@ -44,7 +44,7 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     for name, document in documents.items():
         document = re.sub(r'__JESSIE_(?:DATA|LINK)_(\d+)__', embed, document)
-        document = document.replace('<title>', '<title>Unpublished preview · ', 1)
+        document = document.replace('<title>', '<title>Local preview · ', 1)
         (output / name).write_text(document, encoding='utf-8')
     archive = output.parent / 'portfolio-studio-preview.zip'
     with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as bundle:
@@ -53,9 +53,9 @@ def main():
         bundle.write(preview.DIST / 'assets/playground/example-backyard.png', 'sample-backyard.png')
         bundle.write(preview.DIST / 'assets/REACT-BITS-LICENSE.txt', 'REACT-BITS-LICENSE.txt')
         bundle.write(preview.DIST / 'vendor/THREE-LICENSE.txt', 'THREE-LICENSE.txt')
-        bundle.writestr('START-HERE.txt', '''Unpublished Home + About + Contact + Planting Playground preview
+        bundle.writestr('START-HERE.txt', '''Local Home + About + Contact + Planting Playground preview
 
-1. Unzip this folder and open index.html. This is the NEW homepage preview.
+1. Unzip this folder and open index.html.
 2. A few white particles drift along the JESSIE WANG letter edges. Move over the name for local movement and a gentle spring return. Reduced-motion mode keeps it still.
 3. Open About. Drag the graduation photo card beyond its original column, tap it to flip, or use Reset to return it to its starting position. If 3D is unavailable, the ordinary portrait remains visible.
 4. Open Contact for email, phone, LinkedIn and GitHub links. These links open the relevant app or external website.
@@ -68,7 +68,7 @@ def main():
 Keep index.html, about.html, contact.html and playground.html together.
 Home, About, Contact and Playground links stay in this preview.
 Back to portfolio returns to its homepage. Project links open the existing live portfolio.
-The live website does not include these unpublished changes yet.
+This package is a local snapshot. Building it does not update the live website.
 Photos you select in Playground stay in your browser. Refreshing clears the session.
 React Bits and Three.js license notices are included in this folder.
 ''')
