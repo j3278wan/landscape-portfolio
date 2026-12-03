@@ -58,8 +58,8 @@ const waitForFonts = async font => {
     highlightColor: '#ffffff', highlightMode: 'motion', shape: 'circle',
     // Start as a complete name. Only particles close to the pointer respond.
     intro: 'none', scatter: 0, gatherDuration: 1600, stagger: 0,
-    clickBurst: false, burstStrength: 0, pointerRepel: 18, repelRadius: 100,
-    hoverScale: 0.8, idleDrift: 0, trigger: 'none', fontSize: 'clamp(38.4px, 6.72vw, 96px)',
+    clickBurst: false, burstStrength: 0, pointerRepel: 22.5, repelRadius: 100,
+    hoverScale: 1, idleDrift: 0, trigger: 'none', fontSize: 'clamp(38.4px, 6.72vw, 96px)',
     fontWeight: 800, fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif', glow: true
   }};
   const wakeRef = { current: () => {} };
@@ -571,7 +571,8 @@ const waitForFonts = async font => {
         }
       }
 
-      const maxParticles = Math.max(900, Math.min(5200, Math.floor((nextWidth * nextHeight) / 90)));
+      // A compact hero row still needs enough dots to keep the full name legible.
+      const maxParticles = Math.max(1800, Math.min(5200, Math.floor((nextWidth * nextHeight) / 90)));
       const stride = Math.max(1, Math.ceil(targets.length / maxParticles));
       const selected = targets.filter((_, index) => index % stride === 0);
       const intro = s.intro !== 'none' && introPending && !reducedMotion;

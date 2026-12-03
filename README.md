@@ -34,18 +34,20 @@ also includes a synthetic test photo and attribution. Building it does not deplo
 
 ## What changed
 
-- The homepage has **white JESSIE WANG particles**, settled in place on entry.
-  Only particles near the pointer enlarge and move gently; the whole name does
-  not scatter on hover or click. The larger Playground entrance says “Design your
-  own garden.” The supplied React Bits effect runs as plain JavaScript, without React.
+- The homepage has **white JESSIE WANG particles**, fitted to the available column
+  on narrow screens and settled on entry. Hover has a stronger local enlarge/repel
+  effect; distant letters stay fixed and clicking does not scatter the name.
+  The supplied React Bits effect runs as plain JavaScript, without React.
 - **Example backyard** is a photorealistic, AI-generated empty-yard image based
   on the supplied reference. It is a fixed mockup background, not a project
   photograph or a runtime AI feature. It shares the personal-photo editor, with
   independent layouts and undo histories.
-- **Watch 50s guide** records the actual editor creating 18 plants and two manual
-  beds: lavender on the left, pink hydrangea toward the back left and two blue
-  hydrangeas on the right. The open-centre composition remains visible for more
-  than five seconds at the end. Playback controls and text alternatives are included.
+- The prominent **Watch 50s guide** button opens the actual interface recording,
+  with playback controls and text alternatives.
+- **Surprise me** applies the reviewed 18-plant, two-bed design to **Example
+  backyard only**. It is a fixed editable preset, not an AI-generated layout.
+  Undo restores the previous example layout in one step; repeating the button
+  without further edits does not duplicate items. Personal photos are untouched.
 - The searchable library contains **67 plants**: 14 original entries, 52 screenshot
   additions and Canadian serviceberry. **Seven use AI-generated photorealistic
   transparent images; 60 still use stylized SVG illustrations.** The seven images
@@ -72,7 +74,8 @@ The optional server adapter extracts light, care preference, quantity and region
 from text. JavaScript validates the fields and matches catalog entries; the model
 cannot introduce plants or edit a canvas. A region is remembered as text, not
 verified climate suitability. **Add to canvas** selects a plant; the user chooses
-its position. Neither mode analyzes photos or generates a layout.
+its position. Neither finder mode analyzes photos or generates a layout. The
+separate **Surprise me** button uses fixed local example-design data.
 
 No model, API key or paid service is configured. Keys belong only in the optional
 server's environment. See [AI setup, tests and limitations](docs/ai-recommendations.md)
@@ -84,7 +87,8 @@ for deliberate local opt-in; GitHub Pages cannot run that Node adapter.
 | --- | --- |
 | `dist/index.html`, `dist/home.css`, `dist/home.js` | Homepage copy, layout, Playground entrance and white JESSIE WANG particles |
 | `dist/playground.html` | Editor structure, mode buttons, library and video dialog |
-| `dist/playground/photo-editor.js`, `photo-editor.css` | Shared editor, independent sessions, local photos, placement and responsive controls |
+| `dist/playground/photo-editor.js`, `photo-editor.css` | Shared editor, independent sessions, local photos, placement and reversible example preset |
+| `dist/playground/example-design.js` | Reviewed preset positions and sizes shared by the editor and recording helper |
 | `dist/playground/studio-guide.js`, `studio-guide.css` | Video dialog, pause/close behavior and return transition |
 | `dist/playground/plant-catalog.js`, `dist/assets/plants/` | 67 names, seven generated cutouts, 60 SVGs, naming references and care metadata |
 | `dist/assets/playground/` | Generated empty-yard PNG, manual bed shapes, UI walkthrough and poster |
@@ -100,11 +104,11 @@ Playground. The shared editor now owns both visible modes.
 
 ## Check and edit
 
-The current revision passed **19 Chromium regression groups**, **11 core tests**
-and **4 preview-builder tests**, including bed embedding. The extracted
-review package also passed at 1440 px and 390 px over local HTTP, including assets,
-planting/undo, the 50-second video and Home ↔ Playground navigation. This was not a
-`file://` browser test. See [verification scope](docs/playground.md#verification-and-publishing-boundary).
+Final checks passed: **22 browser regression groups**, **18 homepage viewports**
+and **4 preview-builder tests**. The extracted review package passed at
+1440/1000/390 px over local HTTP, including the exact 18-plant/two-bed preset,
+single-step Undo, photo isolation and 50-second guide. Real phones, Safari, a live
+AI provider and `file://` were not verified. See [verification details](docs/playground.md#verification-and-publishing-boundary).
 
 Run checks from the repository root:
 

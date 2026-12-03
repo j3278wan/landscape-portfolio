@@ -20,32 +20,8 @@ const output = path.join(dist, 'assets', 'playground');
 const scratch = process.env.PLAYGROUND_DEMO_OUTPUT || path.join(os.tmpdir(), 'jessie-playground-recording');
 const port = Number(process.env.PLAYGROUND_DEMO_PORT || 3011), origin = `http://127.0.0.1:${port}`;
 const preview = process.argv.includes('--preview'), durationSeconds = 50;
-// Deliberate demonstration positions, selected manually to follow the two
-// borders in this example image. This is not an application auto-layout feature.
-const beds = [
-  { id:'bed-left', x:.38536, y:.73573, width:23 },
-  { id:'bed-right', x:.77935, y:.99999, width:44 }
-];
-const arrangement = [
-  { id:'canadian-serviceberry', query:'Canadian serviceberry', x:.44, y:.57, width:12 },
-  { id:'canadian-serviceberry', query:'Canadian serviceberry', x:.63, y:.59, width:7 },
-  { id:'canadian-serviceberry', query:'Canadian serviceberry', x:.78, y:.735, width:30 },
-  { id:'green-velvet-boxwood', query:'Green Velvet', x:.44, y:.60, width:6.5 },
-  { id:'endless-summer-hydrangea', query:'Endless Summer', x:.425, y:.64, width:10 },
-  { id:'green-velvet-boxwood', query:'Green Velvet', x:.65, y:.61, width:8 },
-  { id:'feather-reed-grass', query:'Karl Foerster', x:.70, y:.66, width:9 },
-  { id:'english-lavender', query:'English lavender', x:.405, y:.67, width:9.6 },
-  { id:'english-lavender', query:'English lavender', x:.38, y:.714, width:13.2 },
-  { id:'fragrant-bouquet-hosta', query:'Fragrant Bouquet', x:.40, y:.70, width:10 },
-  { id:'english-lavender', query:'English lavender', x:.36, y:.72, width:13 },
-  { id:'english-lavender', query:'English lavender', x:.33, y:.736, width:15.6 },
-  { id:'bigleaf-hydrangea', query:'Bigleaf hydrangea', x:.76, y:.76, width:14 },
-  { id:'bigleaf-hydrangea', query:'Bigleaf hydrangea', x:.88, y:.87, width:18 },
-  { id:'green-velvet-boxwood', query:'Green Velvet', x:.99, y:.93, width:22 },
-  { id:'feather-reed-grass', query:'Karl Foerster', x:.83, y:.85, width:15 },
-  { id:'fragrant-bouquet-hosta', query:'Fragrant Bouquet', x:.86, y:.97, width:18 },
-  { id:'feather-reed-grass', query:'Karl Foerster', x:.99, y:.99999, width:22 }
-];
+// The UI preset is the single layout source. The tutorial still places each
+// element through visible controls, then demonstrates the explicit preset button.
 fs.mkdirSync(output, { recursive: true }); fs.mkdirSync(scratch, { recursive: true });
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4' };
 const server = http.createServer((request, response) => {
@@ -72,6 +48,11 @@ async function smoothMove(page, from, to, duration = 800) {
     await page.goto(origin + '/playground.html'); await page.waitForLoadState('networkidle');
     await page.waitForFunction(() => document.querySelector('#backyard-photo').naturalWidth > 1);
     assert.ok(await page.locator('.plant-result[data-plant-id="english-lavender"]').count(), 'expanded lavender asset must be ready');
+    const design = await page.evaluate(() => window.PlaygroundExampleDesign);
+    const catalog = new Map(await page.evaluate(() => window.PlaygroundPlants.map(plant => [plant.id,plant.commonName])));
+    assert.equal(design.plantCount,18); assert.equal(design.bedCount,2);
+    const beds = design.items.filter(item=>item.kind==='bed').map(item=>({...item,width:item.width*100}));
+    const arrangement = design.items.filter(item=>item.kind==='plant').map(item=>({...item,query:catalog.get(item.id),width:item.width*100}));
 
     const upload = path.join(output, 'example-backyard.png');
     assert.ok(fs.existsSync(upload), 'new generated yard background must be ready');
@@ -85,7 +66,8 @@ async function smoothMove(page, from, to, duration = 800) {
     const start = Date.now(), timeline = [];
     startOffset = Math.max(0, (start - recorderStarted) / 1000 - .15);
     const at = async seconds => preview ? undefined : sleep(seconds * 1000 - (Date.now() - start));
-    const caption = async (seconds, text) => { await at(seconds); timeline.push({ seconds, text }); await page.locator('#demo-caption').evaluate((element, text) => { element.textContent = text; }, text); };
+    const caption = async (seconds, text) => { await at(seconds); timeline.push({ seconds, elapsedSeconds:(Date.now()-start)/1000, text }); await page.locator('#demo-caption').evaluate((element, text) => { element.textContent = text; }, text); };
+    const readScene = () => page.locator('.photo-element').evaluateAll(nodes => nodes.map(node=>({kind:node.dataset.kind,id:node.dataset.plantId||node.dataset.bedId,x:+node.dataset.x,y:+node.dataset.y,width:+node.dataset.width})));
     const drop = async (locator, entry) => {
       const stage = page.locator('#photo-stage'), box = await stage.boundingBox();
       await locator.dragTo(stage, {targetPosition:{x:box.width*entry.x,y:box.height*entry.y}});
@@ -131,16 +113,25 @@ async function smoothMove(page, from, to, duration = 800) {
     assert.equal(await page.locator('.photo-plant').count(), arrangement.length+1);
     await at(43.3); await page.locator('#undo-photo').click();
     assert.equal(await page.locator('.photo-plant').count(), arrangement.length);
-    await caption(44, 'Layered borders. An open centre.');
+    const manualState = await readScene();
+    manualState.forEach((item,index)=>{
+      assert.equal(item.id,design.items[index].id);
+      for(const key of ['x','y','width']) assert.ok(Math.abs(item[key]-design.items[index][key])<.003,'manual controls reproduce the shared layout within pointer precision');
+    });
+    await caption(44, 'Or start with Surprise me');
     await page.locator('#cancel-placement').click(); await page.locator('#photo-stage').focus(); await page.keyboard.press('Escape');
+    await page.locator('#playground-mode-sample').click(); await page.locator('#surprise-me').click();
+    await page.waitForFunction(()=>[...document.querySelectorAll('.photo-element img')].every(image=>image.complete&&image.naturalWidth>0));
+    const finalState = await readScene(); assert.deepEqual(finalState,design.items);
     await page.locator('#plant-search').fill(''); await page.mouse.move(1420,890); await page.evaluate(() => document.activeElement?.blur());
+    const finalReadySeconds=(Date.now()-start)/1000;
+    if(!preview) assert.ok(finalReadySeconds<=durationSeconds-5,'completed preset remains visible for at least5seconds');
     await page.screenshot({path:path.join(scratch,'proposed-layout.png'),fullPage:true});
     await page.locator('#photo-stage').screenshot({path:path.join(scratch,'proposed-canvas.png')});
-    const finalState = await page.locator('.photo-element').evaluateAll(nodes => nodes.map(node=>({kind:node.dataset.kind,id:node.dataset.plantId||node.dataset.bedId,x:+node.dataset.x,y:+node.dataset.y,width:+node.dataset.width})));
     await at(durationSeconds+.6);
     assert.deepEqual(errors, []); if (!preview) recording = await page.video().path();
     await context.close();
-    fs.writeFileSync(path.join(scratch, 'timeline.json'), JSON.stringify({ source:'Real browser screen recording; AI-generated yard and photoreal plant assets with editable soil shapes, placed through UI controls; no auto-layout', trimStart:startOffset, timeline, finalState, uiErrors:errors }, null, 2));
+    fs.writeFileSync(path.join(scratch, 'timeline.json'), JSON.stringify({ source:'Real browser screen recording; AI-generated yard and plant assets; visible manual placement followed by the explicit Surprise me preset', presetId:design.id, trimStart:startOffset, timeline, manualState, finalState, finalReadySeconds, finalHoldSeconds:durationSeconds-finalReadySeconds, uiErrors:errors }, null, 2));
   } finally { await browser.close(); server.close(); }
   if (preview) { console.log(JSON.stringify({preview:path.join(scratch,'proposed-layout.png'),canvas:path.join(scratch,'proposed-canvas.png')},null,2)); return; }
   const movie = path.join(output, 'walkthrough.mp4'), poster = path.join(output, 'walkthrough-poster.jpg');

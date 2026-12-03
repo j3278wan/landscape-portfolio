@@ -39,6 +39,16 @@ These are three separate responsibilities:
    The user then chooses where to place it. Changing filters or resetting the chat
    leaves both canvases unchanged.
 
+### Fixed example preset is separate
+
+The editor's **Surprise me** button applies a reviewed local composition of
+18 plants and two beds only to **Example backyard**. It is not part of the finder
+or model adapter: no prompt, API call or photo interpretation is involved. The
+result stays editable, one Undo restores the prior example layout, and applying
+the same unchanged preset again does not duplicate items. The personal-photo
+session is untouched. Its data lives in `example-design.js`, shared with the
+recording helper; the finder cannot call this preset.
+
 ### Supported preferences
 
 | Field | Accepted values | What it controls |
@@ -291,8 +301,9 @@ quality have been verified.
 > verified care metadata for recommendations. The plant finder defaults to a deterministic
 > bilingual demo. I also implemented an optional server-side model adapter for
 > extracting four text preferences, with strict validation and local catalog
-> matching. The model cannot choose new plant IDs or edit the canvas. Photos stay
-> in the browser, and every planting action remains under the user's control.
+> matching. The model cannot choose new plant IDs or edit the canvas. A separate
+> Surprise me button applies an authored, reversible preset only to the example
+> backyard. Personal photos stay in the browser and outside that preset.
 > The real model integration still needs provider-specific verification.
 
 Useful code to walk through is `extractLocal` → `turn` → `catalogMatches` in the
@@ -307,6 +318,6 @@ Broader text understanding requires a deliberate revision of the evidence checks
 and new contradiction/correction tests. More useful horticultural matching needs
 reviewed catalog fields and sources for climate, soil and other relevant factors.
 Public model use requires separate hosting, authentication and spending controls.
-Photo analysis or automatic layout generation would be distinct features with
-new data flows and user choices. None of these future capabilities is part of
-this version.
+Photo analysis or model-generated layouts for arbitrary personal photos would
+be distinct features with new data flows and user choices. The fixed, reversible
+example preset does not provide these capabilities.

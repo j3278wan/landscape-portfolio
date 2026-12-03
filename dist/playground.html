@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="playground/recommendation.css">
   <link rel="stylesheet" href="playground/studio-guide.css">
   <script src="playground/plant-catalog.js" defer></script>
+  <script src="playground/example-design.js" defer></script>
   <script src="playground/studio-guide.js" defer></script>
   <script src="playground/photo-editor.js" defer></script>
   <script src="playground/recommendation-config.js" defer></script>
@@ -29,7 +30,7 @@
     <div class="playground-modes">
       <div class="playground-intro"><h1>Planting <em>Playground.</em></h1><p>Try the example backyard, or bring your own photo. Find a plant and make it yours.</p></div>
       <div class="playground-actions">
-        <button type="button" id="guide-open" class="photo-button guide-trigger" aria-haspopup="dialog" aria-controls="guide-dialog"><span aria-hidden="true">▷</span> Watch 50s guide</button>
+        <button type="button" id="guide-open" class="photo-button guide-trigger" aria-haspopup="dialog" aria-controls="guide-dialog"><span class="guide-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21"><path d="m9 5 11 7-11 7Z" fill="currentColor"/></svg></span><span class="guide-trigger-copy"><strong>Watch 50s guide</strong><span>See the garden come together</span></span></button>
       <div class="mode-buttons" role="group" aria-label="Playground mode">
         <button type="button" id="playground-mode-sample" aria-pressed="true" aria-controls="photo-panel">Example backyard</button>
         <button type="button" id="playground-mode-photo" aria-pressed="false" aria-controls="photo-panel">Use my backyard photo</button>
@@ -46,6 +47,7 @@
         <div class="photo-canvas-column">
           <div class="photo-toolbar">
             <h2 id="photo-title" class="canvas-title">Example backyard</h2>
+            <button type="button" id="surprise-me" class="photo-button surprise-trigger" data-sample-only disabled><span class="surprise-icon" aria-hidden="true">✦</span><span><strong>Surprise me</strong><small>Try the finished design</small></span></button>
             <div class="photo-toolbar-actions" data-photo-only hidden>
               <button type="button" id="replace-photo" class="photo-button" disabled>Replace photo</button>
               <button type="button" id="remove-photo" class="photo-button" disabled>Remove photo</button>
@@ -126,7 +128,7 @@
       <li><strong>Choose your view.</strong><span>Practice on the example backyard, or choose “Use my backyard photo” to open a JPG, PNG or WebP.</span></li>
       <li><strong>Find and place a plant.</strong><span>Search a common or botanical name. Choose a plant, then click or tap a spot. “Place in centre” works too.</span></li>
       <li><strong>Shape the composition.</strong><span>Drag a placed plant to move it. Select it and use the size slider, or remove it to try another idea.</span></li>
-      <li><strong>Keep experimenting.</strong><span>Undo reverses a change. Reset clears plants in the current view. “Finish placing” pauses new additions.</span></li>
+      <li><strong>Keep experimenting.</strong><span>“Surprise me” applies the finished design to the example backyard. Undo restores your previous layout. Reset clears plants and beds in the current view.</span></li>
     </ol>
     <p class="guide-footnote">A visual mockup, not a planting plan. Your own photos stay in this browser tab.</p>
   </dialog>

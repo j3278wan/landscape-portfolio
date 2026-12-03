@@ -20,6 +20,7 @@
   if (Object.values(ui).some((element) => !element)) return;
   const libraryStatus = byId('plant-library-status');
   const exampleSource = byId('example-backyard-source');
+  const surpriseButton = byId('surprise-me');
 
   const catalogue = Array.isArray(window.PlaygroundPlants) ? window.PlaygroundPlants : [];
   const species = new Map(catalogue.map((plant) => [plant.id, plant]));
@@ -163,6 +164,8 @@
     ui.replace.disabled = !ownPhoto || !photo;
     ui.removePhoto.disabled = !ownPhoto || !photo;
     document.querySelectorAll('[data-photo-only]').forEach((element) => { element.hidden = !ownPhoto; });
+    document.querySelectorAll('[data-sample-only]').forEach((element) => { element.hidden = ownPhoto; });
+    if (surpriseButton) surpriseButton.disabled = ownPhoto || !ready;
     if (byId('photo-title')) byId('photo-title').textContent = ownPhoto ? 'Your backyard' : 'Example backyard';
     if (byId('photo-kind')) byId('photo-kind').textContent = ownPhoto
       ? 'Your photo · visual mockup, not to scale' : 'Generated example backyard · not to scale';
@@ -284,6 +287,71 @@
     armElement(id);
     announceShared(`${beds.get(id).commonName} selected. Click a spot or use Place in centre. Finish placing to move the bed.`);
     if (scroll) showActiveCanvas();
+    return true;
+  }
+
+  function validatedExampleItems() {
+    const design = window.PlaygroundExampleDesign;
+    if (!design || !Array.isArray(design.items) || !design.items.length ||
+        design.items.length > MAX_PLANTS + MAX_BEDS) return null;
+    const counts = { plant: 0, bed: 0 };
+    const items = [];
+    for (const entry of design.items) {
+      if (!entry || !['plant', 'bed'].includes(entry.kind)) return null;
+      const isBed = entry.kind === 'bed';
+      // Check the complete preset before touching a scene, including the exact
+      // catalog namespace. A bed may never masquerade as a plant (or vice versa).
+      if (!(isBed ? beds : species).has(entry.id)) return null;
+      if (![entry.x, entry.y, entry.width].every(Number.isFinite)) return null;
+      if (entry.x < 0 || entry.x > 1 || entry.y <= 0 || entry.y > 1 ||
+          entry.width < .05 || entry.width > (isBed ? 1 : .5)) return null;
+      counts[entry.kind]++;
+      items.push({ kind: entry.kind, assetId: entry.id, x: entry.x, y: entry.y, width: entry.width });
+    }
+    if (counts.plant > MAX_PLANTS || counts.bed > MAX_BEDS ||
+        counts.plant !== design.plantCount || counts.bed !== design.bedCount) return null;
+    // Preserve recorded order within each layer: this is also the overlap order.
+    return items.sort((a, b) => Number(a.kind !== 'bed') - Number(b.kind !== 'bed'));
+  }
+
+  function layoutValues(items) {
+    // Instance IDs and the selected outline do not change a composition. Ignore
+    // those fields so another click on the same design creates no undo entry.
+    return [...items].sort((a, b) => Number(kindOf(a) !== 'bed') - Number(kindOf(b) !== 'bed'))
+      .map((item) => ({ kind: kindOf(item), assetId: assetId(item), x: item.x, y: item.y, width: item.width }));
+  }
+
+  function applyExampleDesign() {
+    if (getMode() !== 'sample' || !photo || loading) return false;
+    const exampleItems = validatedExampleItems();
+    if (!exampleItems) {
+      announce('The example design could not be loaded. Your current layout is unchanged.');
+      return false;
+    }
+    finishItemDrag();
+    finishSizeEdit();
+    canvasTap = null;
+    draggedAssetId = null;
+    ui.stage.classList.remove('is-drag-over');
+    const unchanged = JSON.stringify(layoutValues(scene.items)) === JSON.stringify(layoutValues(exampleItems));
+    const before = copyScene();
+    armedId = null;
+    if (unchanged) {
+      scene.selectedId = null;
+      renderScene();
+      announce('Example design already shown. Use Undo to return to your previous layout.');
+      return true;
+    }
+    scene = {
+      items: exampleItems.map((item) => ({ ...item, id: `${item.kind}-${nextId++}` })),
+      selectedId: null
+    };
+    // The complete replacement is a single change. Undo restores all previous
+    // plants, beds, positions and sizes together; the personal-photo session is
+    // never read or modified by this example-only action.
+    remember(before);
+    renderScene();
+    announce(`Example design added. ${countKind('plant')} plants and ${countKind('bed')} beds. Use Undo to restore your previous layout.`);
     return true;
   }
 
@@ -757,9 +825,11 @@
     localUrls.forEach((url) => URL.revokeObjectURL(url));
   });
 
-  // Recommendations may call selectPlant after an explicit user action. The
-  // facade never inserts plants automatically and exposes no photo/file data.
-  window.PlaygroundEditor = Object.freeze({ selectPlant, selectBed, getMode, setMode, getState });
+  // Recommendations may select a plant after an explicit user action. Only
+  // the Surprise me action applies the example preset; no photo/file data is exposed.
+  window.PlaygroundEditor = Object.freeze({ selectPlant, selectBed, applyExampleDesign, getMode, setMode, getState });
+
+  surpriseButton?.addEventListener('click', applyExampleDesign);
 
   document.querySelectorAll('#bed-tools [data-bed-id]').forEach((button) => {
     const id = button.dataset.bedId;

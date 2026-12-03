@@ -29,23 +29,29 @@ manually under the plants, with a separate limit of six beds per canvas. These
 are editable visual overlays, not detected ground surfaces or automatically
 generated landscape plans.
 
-`dist/assets/playground/walkthrough.mp4` is a **50-second interface recording**
-using the generated PNG for its photo-picker step. Through the real controls it
-builds 18 plants and two manual beds: lavender along the left, pink hydrangea
-at the rear left, and two blue hydrangeas on the right. The central lawn and patio
-stay open, and the complete composition remains visible for at least 5.2 seconds.
+**Surprise me** applies a fixed reviewed composition of 18 plants and two beds to
+the example backyard only. It replaces the example's current layout, stays
+editable, and can be undone in one step. Reapplying the unchanged preset is a
+no-op. The personal-photo session is never modified by this button.
 
-The final file is 50.000 seconds, 1440 × 900 H.264, with no audio and fast-start
-playback. A guide must be re-recorded when its background, assets or controls
-change, so the demonstration remains consistent with the working editor.
+`dist/playground/example-design.js` is the shared source of its catalog IDs,
+positions and widths. The recording helper reads that same data, so the example
+preset and demonstration describe one composition: lavender along the left,
+pink hydrangea at the rear left and two blue hydrangeas on the right, with an open
+lawn and patio. This is authored local data, not AI-generated layout logic or a
+site-specific planting recommendation.
 
-The background image is AI-generated, but the video records actual browser
-interactions with the working interface, not generated garden-transformation
-footage. The demonstration uses deliberately chosen positions through the editor
-controls; there is no application auto-layout feature. Captions and a pointer
-marker are added only in the recording tab. It has no audio, starts on request,
-and includes playback controls and an equivalent text guide. Closing the dialog
-or pressing Esc pauses playback.
+`dist/assets/playground/walkthrough.mp4` is a **50.000-second** recording of the
+actual interface at 1440 × 900, encoded as H.264 with no audio and fast-start
+playback. It first demonstrates manual editing from the shared design data, then
+explicitly clicks **Surprise me** in Example backyard. The final **5.748 seconds**
+show the exact 18-plant/two-bed preset.
+
+The background is AI-generated, but the video records real browser actions.
+Playback controls and equivalent text steps are available. Closing the dialog or
+pressing Esc pauses playback. Captions and a pointer marker are added only in the
+recording tab. Re-record the guide when its background, design data, assets or
+controls change.
 
 Regenerate the interface recording with:
 
@@ -63,10 +69,11 @@ The white **JESSIE WANG** effect in `dist/home.js` adapts the user-supplied
 **ParticleText** source from [React Bits](https://reactbits.dev/). It runs as plain
 JavaScript without a React runtime.
 
-The text starts settled in its final position. Only nearby particles gently
-repel and enlarge as the pointer passes, then return to rest. There is no initial
-scattering animation, whole-name hover scatter or click burst. Reduced-motion
-preferences retain a static readable presentation.
+The text fits its available column, including narrow layouts, and starts settled
+in its final position. Nearby particles enlarge and repel more strongly as the
+pointer passes, then return to rest; distant letters stay fixed. There is no
+initial scattering animation, whole-name hover scatter or click burst.
+Reduced-motion preferences retain a static readable presentation.
 
 Copyright (c) 2026 David Haz. The full MIT + Commons Clause notice is retained in
 [`REACT-BITS-LICENSE.txt`](../dist/assets/REACT-BITS-LICENSE.txt). This integration

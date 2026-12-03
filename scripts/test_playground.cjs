@@ -241,7 +241,7 @@ async function portfolioRegression(browser) {
   const page = currentPage = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const errors = []; page.on('pageerror', error => errors.push(error.message));
   await page.goto(origin + '/index.html');
-  for (const [width, height] of [[1440, 900], [1366, 768], [390, 844], [320, 568]]) {
+  for (const [width, height] of [[1440, 900], [1366, 768], [1024, 768], [900, 700], [390, 844], [320, 568]]) {
     await page.setViewportSize({ width, height });
     assert.equal(await page.locator('.playground-link').isVisible(), true);
     assert.match(await page.locator('.playground-link').innerText(), /Design your own garden/);
@@ -249,6 +249,12 @@ async function portfolioRegression(browser) {
     const cta = await page.locator('.playground-link').boundingBox(), footer = await page.locator('.home-footer').boundingBox();
     assert.ok(cta.y + cta.height <= footer.y, 'home CTA stays clear of footer');
     if (width > 720) assert.ok(cta.y >= 0 && cta.y + cta.height <= height, 'desktop CTA visible on entry');
+    if (width===1024 || width===900) {
+      const name=await page.locator('.particle-text__canvas').boundingBox(), work=await page.locator('.work-selection').boundingBox();
+      assert.ok(name.x+name.width<=work.x+1,'narrow desktop name stays in the left column');
+      assert.ok(name.y+name.height<=work.y+work.height+30,'narrow desktop name is grouped with the intro rather than a separate bottom row');
+      assert.ok(name.y+name.height<footer.y,'narrow desktop name stays clear of footer');
+    }
     if (width === 390) await page.screenshot({ path: path.join(output, 'home-390.png'), fullPage: true });
   }
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -351,6 +357,9 @@ async function guideRegression(browser, width) {
   assert.equal(await video.evaluate(element => element.paused), true, 'guide never plays on page entry');
   assert.equal(await video.getAttribute('autoplay'), null);
   assert.equal(await video.evaluate(element => element.controls), true);
+  const guideTrigger = await page.locator('#guide-open').boundingBox();
+  assert.ok(guideTrigger.height >= 56 && guideTrigger.width >= 180, 'guide has a prominent, accessible target');
+  assert.match(await page.locator('#guide-open').innerText(), /50s guide/);
   await page.locator('#guide-open').click();
   assert.equal(await dialog.isVisible(), true);
   await waitFor(page, () => document.querySelector('#guide-video').currentTime > .2, 'guide plays after explicit Watch click');
@@ -410,6 +419,62 @@ async function bedRegression(browser, width) {
   await noOverflow(page); assert.deepEqual(errors,[]);
   await page.evaluate(()=>window.scrollTo(0,0)); await page.screenshot({path:path.join(output,`beds-${width}.png`),fullPage:true});
   results.push({group:'planting beds',viewport:width,cases:'manual arming, separate counts, plant-through-bed, soil layer order, scale/move undo, independent modes, reset undo',status:'passed'});
+  await context.close();
+}
+async function surpriseRegression(browser, width) {
+  const mobile = width < 721;
+  const context = await browser.newContext({viewport:{width,height:mobile?844:900},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
+  const page = currentPage = await context.newPage(), errors=[];
+  page.on('pageerror', error=>errors.push(error.message));
+  if(width===1440){
+    let releaseImage; const pendingImage=new Promise(resolve=>{releaseImage=resolve;});
+    await context.route('**/assets/playground/example-backyard.png',async route=>{await pendingImage;await route.continue();});
+    await page.goto(origin+'/playground.html',{waitUntil:'domcontentloaded'});
+    assert.equal(await page.locator('#surprise-me').isDisabled(),true,'preset remains disabled while the example image is loading');
+    assert.equal(await page.locator('.photo-element').count(),0);
+    releaseImage();
+  }else await page.goto(origin+'/playground.html');
+  await waitFor(page,()=>document.querySelector('#backyard-photo').naturalWidth===1448&&!document.querySelector('#surprise-me').disabled,'example and preset button ready');
+  const button=page.locator('#surprise-me');
+  const scene=()=>page.locator('.photo-element').evaluateAll(nodes=>nodes.map(node=>({instanceId:node.dataset.instanceId,kind:node.dataset.kind,id:node.dataset.plantId||node.dataset.bedId,x:+node.dataset.x,y:+node.dataset.y,width:+node.dataset.width})));
+  const expected=JSON.parse(fs.readFileSync(path.join(fixtures,'example-design-expected.json'),'utf8')).items;
+  const comparePreset=async()=>{
+    const actual=(await scene()).map(({instanceId,...item})=>item);
+    assert.equal(actual.length,20,'preset replaces the scene with18plants and2beds');
+    assert.equal(await countPlants(page),18); assert.equal(await page.locator('.photo-bed').count(),2);
+    actual.forEach((item,index)=>{
+      assert.equal(item.kind,expected[index].kind); assert.equal(item.id,expected[index].id);
+      for(const key of ['x','y','width']) assert.ok(Math.abs(item[key]-expected[index][key])<1e-12,`preset ${index} ${key} matches the independently captured tutorial scene`);
+    });
+  };
+  assert.equal(await button.isVisible(),true); assert.equal((await scene()).length,0,'loading does not apply the preset');
+  await page.locator('.plant-result[data-plant-id="annabelle-hydrangea"]').click(); await page.locator('#place-center').click();
+  const customSample=await scene();
+  await chooseMode(page,'photo'); assert.equal(await button.isVisible(),false,'Surprise me is hidden without a personal photo');
+  await page.locator('#photo-input').setInputFiles(path.join(fixtures,'synthetic-backyard.jpg'));
+  await waitFor(page,()=>document.querySelector('#backyard-photo').naturalWidth===1600,'personal photo ready');
+  await page.locator('.plant-result[data-plant-id="limelight-hydrangea"]').click(); await page.locator('#place-center').click();
+  const customPhoto=await scene(),photoURL=await page.locator('#backyard-photo').getAttribute('src');
+  assert.equal(await button.isVisible(),false,'Surprise me stays hidden after upload');
+  await chooseMode(page,'sample'); assert.deepEqual(await scene(),customSample);
+  await button.click(); await comparePreset();
+  const firstPreset=await scene();
+  await button.click(); assert.deepEqual(await scene(),firstPreset,'repeat does not duplicate or replace instance IDs');
+  await page.locator('#undo-photo').click(); assert.deepEqual(await scene(),customSample,'one Undo restores the custom scene, even after a repeated click');
+  await button.click(); await comparePreset(); const reapplied=await scene();
+  await page.locator('#reset-photo').click(); assert.equal((await scene()).length,0);
+  await page.locator('#undo-photo').click(); assert.deepEqual(await scene(),reapplied,'Reset Undo restores the whole preset');
+  await chooseMode(page,'photo'); assert.equal(await button.isVisible(),false);
+  assert.deepEqual(await scene(),customPhoto); assert.equal(await page.locator('#backyard-photo').getAttribute('src'),photoURL);
+  assert.equal(await page.evaluate(()=>window.PlaygroundEditor.applyExampleDesign()),false,'the public preset action cannot change a personal photo');
+  assert.deepEqual(await scene(),customPhoto);
+  await chooseMode(page,'sample'); assert.deepEqual(await scene(),reapplied);
+  await page.setViewportSize({width:mobile?(width===320?390:320):900,height:844}); assert.deepEqual(await scene(),reapplied,'preset stays normalized after resize'); await noOverflow(page);
+  await page.setViewportSize({width,height:mobile?844:900}); await page.evaluate(()=>window.scrollTo(0,0));
+  await waitFor(page,()=>[...document.querySelectorAll('.photo-element img')].every(image=>image.complete&&image.naturalWidth>0),'preset art decodes');
+  await noOverflow(page); assert.deepEqual(errors,[]);
+  await page.screenshot({path:path.join(output,`surprise-${width}.png`),fullPage:true});
+  results.push({group:'Surprise me',viewport:width,cases:'exact captured18plants/2beds,one-step Undo,repeat no-op,reset Undo,own-photo isolation and hidden button,normalized resize',loadingGuard:width===1440?'passed':'covered on desktop',status:'passed'});
   await context.close();
 }
 const preferences = page => page.locator('#recommend-constraints dl > div').evaluateAll(rows => Object.fromEntries(rows.map(row => [row.querySelector('dt').textContent, row.querySelector('dd').textContent])));
@@ -549,6 +614,7 @@ async function adapterRegression(browser) {
       await portraitRegression(browser, 1440, 900); await portraitRegression(browser, 1366, 768);
       await edgeGeometryRegression(browser, 1440); await edgeGeometryRegression(browser, 390);
       await bedRegression(browser, 1440); await bedRegression(browser, 390);
+      await surpriseRegression(browser, 1440); await surpriseRegression(browser, 390); await surpriseRegression(browser, 320);
       await guideRegression(browser, 1440); await guideRegression(browser, 390);
       for (const width of [1440, 390, 320]) await recommendationRegression(browser, width);
       await adapterRegression(browser);

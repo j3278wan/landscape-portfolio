@@ -54,11 +54,12 @@ def main():
         bundle.writestr('START-HERE.txt', '''Unpublished Home + Planting Playground preview
 
 1. Unzip this folder and open index.html. This is the NEW homepage preview.
-2. Move over the white JESSIE WANG particles for a local enlargement effect. Try the larger Playground entrance.
+2. Move over the white JESSIE WANG particles for a stronger local enlargement effect. The name stays alongside the main content when the window narrows.
 3. Practice in Example backyard, or select Use my backyard photo.
 4. sample-backyard.png is an AI-generated example based on a supplied reference, not a client project photograph.
 5. Watch 50s guide opens the real interface recording, with playback controls.
-6. Plant finder defaults to a labelled local demo, not a live AI model.
+6. Surprise me applies the finished design to Example backyard. Edit the plants or use Undo to restore your previous example layout. Your own photo is kept separately.
+7. Plant finder defaults to a labelled local demo, not a live AI model.
 
 Keep index.html and playground.html together. Back to portfolio returns to this
 preview homepage. Project/About/Contact links open the existing live portfolio.

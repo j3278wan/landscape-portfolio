@@ -34,6 +34,24 @@ Project, About and Contact links deliberately open the existing published site,
 which does not yet show these changes. A synthetic `sample-backyard.png` is
 included for trying the local photo picker. No page is published by this command.
 
+## Try the finished example
+
+**Surprise me** is available only in **Example backyard**. Clicking it replaces
+the example's current plants and beds with a fixed reviewed composition of
+**18 plants and two beds**. Everything remains editable afterward. **Undo** restores
+the previous example layout in one step; a repeat click on the unchanged preset
+adds neither duplicate objects nor another undo step.
+
+It does not run a model, randomize a design or analyze the background. It is not
+available for **Use my backyard photo**, and applying it leaves that separate
+photo session unchanged. The plant finder has no permission to invoke it.
+
+`dist/playground/example-design.js` holds the stable catalog IDs, normalized
+positions and visual widths used by both the preset and video-recording helper.
+The design keeps the lawn and patio open, with lavender on the left, pink
+hydrangea toward the rear left and two blue hydrangeas on the right. These are
+chosen mockup positions, not a scale plan or a site-suitability recommendation.
+
 ## Editing a backyard
 
 Choose a library plant, then click or tap the canvas, drag it from the library on
@@ -101,23 +119,18 @@ photo or canvas. Refreshing or closing the page clears the editing session.
 
 ## The video guide
 
-**Watch 50s guide** opens a recording of the actual local interface. It builds
-**18 plants and two manually placed beds**, with lavender along the left border,
-pink hydrangea toward the rear left and two blue hydrangeas on the right. The
-central lawn and patio remain open. The completed composition is held for at
-least 5.2 seconds at the end, rather than disappearing immediately after planting.
+The prominent **Watch 50s guide** button above the workspace opens the actual
+interface recording. It demonstrates manual planting from the shared design data,
+then switches to Example backyard and explicitly clicks **Surprise me**. The last
+**5.748 seconds** show the exact fixed composition of **18 plants and two beds**.
+The video is **50.000 seconds**, 1440 × 900 H.264, with no audio and fast-start
+playback. A written guide appears below the player.
 
-The recording is 50.000 seconds at 1440 × 900, encoded as H.264 with no audio and
-fast-start playback. An equivalent written guide appears below the player. The
-positions and visual sizes were chosen for this example; they are not a landscape
-recommendation or an automatic arrangement.
-
-The photo-picker step uses the bundled AI-generated empty-yard PNG. The background
-was generated; the recorded editing actions are real browser interactions, not
-generated footage of a garden transformation. The demonstration positions were
-chosen for this example and entered through the controls; they do not represent
-an automatic layout feature. Captions and a pointer marker are added only in the
-recording session.
+The photo-picker step uses the bundled AI-generated empty-yard PNG. That prepared
+background is generated, while the recorded interactions are real browser actions.
+The fixed example preset is a separate convenience: it does not enable AI layout
+generation for personal photos. Captions and a pointer marker are added only in
+the recording session.
 
 The video has playback controls and no audio. It starts only when requested;
 closing the dialog or pressing Esc pauses it and returns focus. Equivalent text
@@ -176,7 +189,8 @@ see [AI configuration and boundaries](ai-recommendations.md).
 | --- | --- |
 | `dist/index.html`, `dist/home.css`, `dist/home.js` | Homepage entry and plain-JavaScript white JESSIE WANG particles |
 | `dist/playground.html` | Editor structure, text, mode controls and guide dialog |
-| `dist/playground/photo-editor.js` | Shared plant/bed canvas, independent example/photo state, search and editing |
+| `dist/playground/photo-editor.js` | Shared plant/bed canvas, independent sessions, editing and reversible example preset |
+| `dist/playground/example-design.js` | Reviewed 18-plant/two-bed composition shared by the preset and recorder |
 | `dist/playground/photo-editor.css` | Compact layout, image sizing, contour selection and mobile controls |
 | `dist/playground/studio-guide.js`, `studio-guide.css` | Video controls, accessible dialog and return-to-home transition |
 | `dist/playground/plant-catalog.js` | Stable IDs, names, aliases, asset paths, care tags and references |
@@ -197,35 +211,29 @@ Document naming/artwork provenance and keep unsupported care tags absent. Consul
 
 ## Verification and publishing boundary
 
-The updated homepage interaction passed checks at 1440 px desktop and 390 px
-mobile widths: repeated hover/click interactions left distant particles fixed,
-nearby particles enlarged by at most 1.8×, and reduced-motion mode stayed static.
-This is a homepage-specific check, separate from the editor and guide regression.
+Final verification passed:
 
-Confirmed checks for the current assets and guide:
+- **22 browser regression groups**, including Surprise me at 1440/390/320 px,
+  exact preset coordinates, repeat-click behavior, one-step Undo, personal-photo
+  isolation, manual beds, guide controls and mocked text-only recommendations.
+- **18 homepage viewports**, including short windows and widths from 320 to
+  1440 px: no overflow, obscured links or JavaScript errors. Local hover remained
+  local, and reduced-motion mode remained static.
+- **4 preview-builder tests**. Source checks covered **8 HTML pages / 168
+  references / 33 images**; public-build checks covered **7 / 160 / 32**.
+- The extracted zip at **1440/1000/390 px**: preset matched an independently
+  recorded fixture, repeated clicks preserved one-step Undo, personal photos
+  stayed separate, embedded assets decoded, video playback/seek/close reset
+  worked, and Home ↔ Playground navigation stayed local. No JavaScript errors or
+  external requests were observed. The package was served over local HTTP.
 
-- **19 Chromium regression groups** passed at desktop widths 1440/1366 and
-  touch-emulated widths 390/320. They covered example/photo editing, search,
-  portrait proportions, edges, manual bed placement/layering/movement/resize,
-  planting over beds, undo/reset and mode separation, 50-second video controls,
-  Demo finder, mocked text-only adapter and portfolio navigation. Close/Esc reset
-  video time to zero. No JavaScript errors, horizontal overflow or unexpected
-  photo/Demo network requests were observed.
-- **11 recommendation-core tests** and **4 preview-builder tests** passed,
-  including embedded bed assets.
-- Source link/image checks covered **8 HTML pages, 167 references and 33 images**.
-  The public-build output passed with **7 pages, 159 references and 32 images**;
-  checking that output does not deploy it.
-- The extracted review zip passed at **1440 px and 390 px**: 67 catalog entries,
-  embedded beds/lavender/both hydrangeas, 1448 × 1086 photo dimensions,
-  placement/undo, video playback and seeking to 45 seconds, close/reset, and
-  Home ↔ Playground navigation. No JavaScript errors or external requests were
-  observed. This package was served over local HTTP; `file://` was not tested.
+Real phones, Safari, a live AI provider and direct `file://` loading remain
+unverified. Touch and provider tests used emulation and mocked responses.
 
-The automated checks cover the example and personal-photo editors, original
-image proportions, recoverable edge placement, manual beds, video controls, catalog search,
-Demo finder, text-only adapter requests and portfolio navigation. Fixtures are
-synthetic or generated; no client photographs are used in the tests.
+The regression checks cover example/personal-photo separation, the fixed preset
+and its single-step undo, repeated application, manual beds, image proportions,
+edge placement, guide controls, Demo finder, text-only adapter requests and
+navigation. Fixtures are synthetic or generated; no client photographs are used.
 
 ```sh
 node --test tests/recommendation-core.test.cjs tests/recommendation-server.test.cjs
@@ -235,9 +243,10 @@ python3 scripts/test_build_preview.py
 ```
 
 The browser script needs Playwright and Chromium; its header lists path, port and
-output options. Desktop/touch behavior was tested through browser emulation;
-physical phones, Safari and a real AI provider remain unverified. Pending-request
-page restoration was simulated, not proof of actual back/forward-cache admission.
+output options. Browser/touch emulation and mocked provider responses do not
+verify physical phones, Safari or a real AI provider. A package tested over local
+HTTP is not a `file://` test; simulated page restoration is not proof of actual
+back/forward-cache admission.
 
 This work remains on `feature/playground-studio-recommendations`. GitHub Pages
 publishes `main`; the branch is for review and has not been merged or deployed.
