@@ -3,44 +3,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Jessie Wang’s garden playground. Plant an imaginary garden or explore planting ideas on your own backyard photo. Photos stay in your browser.">
+  <meta name="description" content="Design your own garden in Jessie Wang’s Planting Playground. Explore the shared plant library, get suggestions, or try plants on a local backyard photo.">
   <meta name="theme-color" content="#0b251b">
-  <title>Garden Playground — Jessie Wang</title>
+  <title>Planting Playground — Jessie Wang</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="garden.css">
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="playground/photo-editor.css">
-  <script src="garden.js" defer></script>
+  <link rel="stylesheet" href="playground/recommendation.css">
   <script src="playground/plant-catalog.js" defer></script>
+  <script src="garden.js" defer></script>
   <script src="playground/photo-editor.js" defer></script>
+  <script src="playground/recommendation-config.js" defer></script>
+  <script src="playground/recommendation-core.js" defer></script>
+  <script src="playground/recommender.js" defer></script>
 </head>
 <body class="garden-entry" data-light="day" data-season="summer" data-playground-mode="sample">
-  <a class="entry-skip" href="index.html">Back to the portfolio</a>
+  <a class="entry-skip" href="#main">Skip to Playground</a>
   <header class="entry-header">
-    <a class="entry-name" href="index.html" aria-label="Jessie Wang, home"><img class="brand-logo" src="assets/jw-mark.svg" width="44" height="44" alt=""><span>JESSIE WANG<small>LANDSCAPE & DESIGN</small></span></a>
-    <p class="entry-edition">A SMALL EXPERIMENT<br>IN MAKING SPACE.</p>
-    <a class="skip-garden" href="index.html">Back to portfolio <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+    <a class="entry-name" href="index.html" aria-label="Jessie Wang, home"><img class="brand-logo" src="assets/jw-mark.svg" width="44" height="44" alt=""><span>JESSIE WANG<small>LANDSCAPE &amp; DESIGN</small></span></a>
+    <a class="enter-garden portfolio-return" data-portfolio-return href="index.html"><span>Back to portfolio</span><span class="enter-arrow" aria-hidden="true"><svg viewBox="0 0 28 28" width="24" height="24"><path d="M5 14h18M15 6l8 8-8 8" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></span></a>
   </header>
   <main id="main" class="entry-main">
-    <h1 class="sr-only">Garden Playground</h1>
     <div class="playground-modes">
-      <p class="mode-caption">Two ways to imagine a garden</p>
+      <div class="playground-intro"><h1>Planting <em>Playground.</em></h1><p>Design your own garden. Find a plant, try a spot, make it yours.</p></div>
       <div class="mode-buttons" role="group" aria-label="Playground mode">
         <button type="button" id="playground-mode-sample" aria-pressed="true" aria-controls="sample-panel">Sample garden</button>
         <button type="button" id="playground-mode-photo" aria-pressed="false" aria-controls="photo-panel">Use my backyard photo</button>
       </div>
     </div>
-    <section class="invitation" id="sample-panel" aria-labelledby="garden-title">
-      <div class="invitation-copy">
-        <p class="entry-eyebrow"><span class="live-dot" aria-hidden="true"></span> THE GARDEN PLAYGROUND</p>
-        <h2 id="garden-title" class="sample-title">A little<br>room to<br><em>grow.</em></h2>
-        <p class="entry-description">Mix a few plants. Change the season.<br>Make a small garden of your own.</p>
-        <a class="enter-garden" href="index.html"><span>Back to the portfolio</span><span class="enter-arrow" aria-hidden="true"><svg viewBox="0 0 28 28" width="26" height="26"><path d="M5 14h18M15 6l8 8-8 8" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></span></a>
-        <p class="entry-subnote">A playful experiment by Jessie Wang<br>Design, engineering & a little curiosity.</p>
-      </div>
-      <div class="garden-experiment">
-        <div class="plot-topline"><span>YOUR LITTLE PATCH</span><span class="plot-number" id="plant-count">0 / 48</span></div>
-        <div class="garden-canvas-wrap">
+    <div class="playground-studio">
+      <div class="canvas-column">
+        <section class="sample-panel" id="sample-panel" aria-labelledby="garden-title">
+          <div class="sample-toolbar"><h2 id="garden-title" class="canvas-title">A garden to play in</h2><span class="plot-number" id="plant-count">0 / 48</span></div>
+          <div class="garden-experiment">
+            <div class="garden-canvas-wrap">
           <svg class="garden-canvas" id="garden-canvas" viewBox="0 0 900 700" width="900" height="700" aria-labelledby="scene-title scene-description">
             <title id="scene-title">An imaginary garden to plant in</title>
             <desc id="scene-description">An illustrated garden with trees, a curved path and a pond. This playful illustration is separate from the portfolio projects.</desc>
@@ -77,54 +74,23 @@
             <g class="plot-label" aria-hidden="true"><path d="M203 481 147 537H64" fill="none" stroke="currentColor" stroke-width=".8"/><circle cx="203" cy="481" r="3" fill="currentColor"/><text x="64" y="556" class="svg-note">A PLACE TO BEGIN</text></g>
             <g id="plant-cursor" pointer-events="none" opacity="0" aria-hidden="true"><circle id="cursor-ring" r="58" class="cursor-ring"/><g id="cursor-preview"></g></g>
           </svg>
-          <p class="plot-hint" id="plot-hint">Drag to plant a trail. On touch, tap a spot.</p>
-        </div>
-        <div class="play-controls" hidden>
-          <div class="seed-options" role="group" aria-label="Choose what to plant">
-            <button class="seed-button" data-seed="hydrangea" type="button" aria-pressed="true">
-              <svg class="hydrangea-icon" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
-                <g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round">
-                  <path d="M12 25C6 26 3 23 3 19C8 19 11 21 12 25ZM16 25C22 26 25 23 25 19C20 19 17 21 16 25Z" fill="currentColor" fill-opacity=".3"></path>
-                  <g transform="translate(9 8)"><path d="M0 -2C-4 -6 -7 -2 -3 0C-7 3 -3 7 0 3C3 7 7 3 3 0C7 -3 3 -7 0 -2Z"></path><circle cy=".5" r=".8" fill="currentColor" stroke="none"></circle></g>
-                  <g transform="translate(19 8)"><path d="M0 -2C-4 -6 -7 -2 -3 0C-7 3 -3 7 0 3C3 7 7 3 3 0C7 -3 3 -7 0 -2Z"></path><circle cy=".5" r=".8" fill="currentColor" stroke="none"></circle></g>
-                  <g transform="translate(14 17)"><path d="M0 -2C-4 -6 -7 -2 -3 0C-7 3 -3 7 0 3C3 7 7 3 3 0C7 -3 3 -7 0 -2Z"></path><circle cy=".5" r=".8" fill="currentColor" stroke="none"></circle></g>
-                </g>
-              </svg>Hydrangea
-            </button>
-            <button class="seed-button" data-seed="bloom" type="button" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.2"><ellipse cx="12" cy="12" rx="4" ry="11"/><ellipse cx="12" cy="12" rx="11" ry="4"/><circle cx="12" cy="12" r="2" fill="currentColor"/></g></svg>Bloom</button>
-            <button class="seed-button" data-seed="canopy" type="button" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C1 2 2 16 9 17v4h6v-4C23 16 24 2 12 3Z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M12 8v10m0-5 4-3m-4 5-4-4" stroke="currentColor" fill="none"/></svg>Canopy</button>
-            <button class="seed-button" data-seed="grass" type="button" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C10 10 6 6 3 5m9 16C12 11 17 3 21 2M12 21C9 9 11 4 12 2M12 21C16 12 21 11 23 11M12 21C9 14 5 12 2 13" stroke="currentColor" fill="none" stroke-width="1.2"/></svg>Grass</button>
+              <p class="plot-hint" id="plot-hint">Choose from the library. Drag a trail, or tap to plant.</p>
+            </div>
+            <div class="play-controls" hidden>
+              <div class="size-options" role="group" aria-label="Plant size"><span class="control-label">SIZE</span><button type="button" class="size-button" data-size="small" aria-label="Small plants" aria-pressed="false">S</button><button type="button" class="size-button" data-size="medium" aria-label="Medium plants" aria-pressed="true">M</button><button type="button" class="size-button" data-size="large" aria-label="Large plants" aria-pressed="false">L</button></div>
+              <div class="plot-actions"><button type="button" id="surprise-garden"><span aria-hidden="true">✦</span> Surprise me</button><button type="button" id="undo-garden" disabled>Undo</button><button type="button" id="reset-garden" disabled>Start fresh</button></div>
+              <div class="atmosphere-controls" role="group" aria-label="Garden atmosphere"><button type="button" id="light-toggle" aria-pressed="false" aria-label="Turn on evening light"><span class="sun-icon" aria-hidden="true"></span><span id="light-label">Daylight</span></button><button type="button" id="season-toggle" aria-pressed="false" aria-label="Switch to autumn colours"><span aria-hidden="true">❋</span><span id="season-label">Summer</span></button></div>
+            </div>
+            <p id="garden-status" class="garden-status" role="status" aria-live="polite">Choose a plant from the library. Make it yours.</p>
+            <p class="keyboard-hint" id="keyboard-hint">Keyboard: focus the garden, use arrow keys to move, then Enter to plant.</p>
+            <noscript><p class="no-script">The garden interaction needs JavaScript. The return link still works.</p></noscript>
           </div>
-          <div class="size-options" role="group" aria-label="Plant size"><span class="control-label">SIZE</span><button type="button" class="size-button" data-size="small" aria-label="Small plants" aria-pressed="false">S</button><button type="button" class="size-button" data-size="medium" aria-label="Medium plants" aria-pressed="true">M</button><button type="button" class="size-button" data-size="large" aria-label="Large plants" aria-pressed="false">L</button></div>
-          <div class="plot-actions">
-            <button type="button" id="surprise-garden"><span aria-hidden="true">✦</span> Surprise me</button>
-            <button type="button" id="undo-garden" disabled>Undo</button>
-            <button type="button" id="reset-garden" disabled>Start fresh</button>
-          </div>
-          <div class="atmosphere-controls" role="group" aria-label="Garden atmosphere">
-            <button type="button" id="light-toggle" aria-pressed="false" aria-label="Turn on evening light"><span class="sun-icon" aria-hidden="true"></span><span id="light-label">Daylight</span></button>
-            <button type="button" id="season-toggle" aria-pressed="false" aria-label="Switch to autumn colours"><span aria-hidden="true">❋</span><span id="season-label">Summer</span></button>
-          </div>
-        </div>
-        <p id="garden-status" class="garden-status" role="status" aria-live="polite">Choose a plant and a size. Make it yours.</p>
-        <p class="keyboard-hint" id="keyboard-hint">Keyboard: focus the garden, use arrow keys to move, then Enter to plant.</p>
-        <noscript><p class="no-script">The garden interaction needs JavaScript. You can still return to the portfolio using the links on this page.</p></noscript>
-      </div>
-    </section>
-
-    <section id="photo-panel" class="photo-editor" aria-labelledby="photo-title" hidden>
-      <header class="photo-heading">
-        <div>
-          <p class="photo-eyebrow">A NEW POINT OF VIEW</p>
-          <h2 id="photo-title">Your backyard.<br><em>A few possibilities.</em></h2>
-        </div>
-        <p class="photo-intro">Start with your view. Choose a plant, place it, and find a composition you like. A visual mockup, not a to-scale plan.</p>
-      </header>
+        </section>
+        <section id="photo-panel" class="photo-editor" aria-labelledby="photo-title" hidden>
       <input id="photo-input" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" aria-label="Choose a backyard photo" hidden>
-      <div class="photo-layout">
         <div class="photo-canvas-column">
           <div class="photo-toolbar">
-            <span class="photo-toolbar-label">01 / YOUR VIEW</span>
+            <h2 id="photo-title" class="canvas-title">Your backyard</h2>
             <div class="photo-toolbar-actions">
               <button type="button" id="replace-photo" class="photo-button" disabled>Replace photo</button>
               <button type="button" id="remove-photo" class="photo-button" disabled>Remove photo</button>
@@ -144,10 +110,6 @@
             </div>
             <div class="canvas-caption"><span class="mockup-label">Visual mockup · not to scale</span><span id="photo-summary">0 plants</span></div>
           </div>
-          <div class="photo-help">
-            <p id="photo-canvas-help">Choose a plant, then tap or click a spot. You can also drag a plant from the library. Drag placed plants to move them.</p>
-            <p class="privacy-note">Your photo stays in this browser tab. Nothing is uploaded.</p>
-          </div>
           <div class="selection-panel">
             <fieldset id="selection-controls" class="selection-controls" disabled>
               <legend>02 / ADJUST YOUR PLANT</legend>
@@ -160,25 +122,29 @@
               <button type="button" id="reset-photo" class="photo-button" disabled>Reset plants</button>
             </div>
           </div>
-          <p id="photo-status" class="photo-status" role="status" aria-live="polite">Choose a photo to start your mockup.</p>
-          <p class="photo-guidance">Keyboard: select a plant, then use “Place in centre”. Focus a placed plant and use arrow keys to move it. Delete removes it; Ctrl/⌘ + Z undoes a change.</p>
-          <p class="photo-guidance">Reset clears the plants and keeps your photo. Replacing or removing the photo starts a fresh layout. Refreshing this page clears your photo and edits.</p>
-        </div>
-        <aside class="plant-library" aria-labelledby="plant-library-title">
-          <div class="library-topline"><h3 id="plant-library-title">The plant library</h3><span id="plant-result-count" aria-live="polite">14 plants</span></div>
-          <label for="plant-search" class="plant-search-label">Search by common or botanical name</label>
-          <input id="plant-search" type="search" placeholder="Try hydrangea or Echinacea" autocomplete="off" spellcheck="false" aria-controls="plant-results">
-          <p class="library-tip">Choose a plant to place. Mix, move, and try again.</p>
-          <div id="plant-results" class="plant-results" role="group" aria-label="Plant search results"></div>
-          <p id="plant-empty" class="plant-empty" hidden>No plants found. Try a common or botanical name, such as hydrangea or Echinacea.</p>
-          <div class="placement-actions">
-            <button type="button" id="place-center" class="photo-button primary" disabled>Place in centre</button>
-            <button type="button" id="cancel-placement" class="photo-button" disabled>Finish placing</button>
+          <div class="photo-help">
+            <p id="photo-canvas-help">Choose a plant, then tap or click a spot. You can also drag a plant from the library. Drag placed plants to move them.</p>
+            <p class="privacy-note">Your photo stays in this browser tab. Nothing is uploaded.</p>
           </div>
-          <p class="library-note">Plants commonly used in Southern Ontario. Original illustrations show approximate colour and form; check local growing conditions before planting.</p>
-        </aside>
+          <p id="photo-status" class="photo-status" role="status" aria-live="polite">Choose a photo to start your mockup.</p>
+          <details class="editor-guide"><summary>Photo privacy &amp; keyboard shortcuts</summary><p class="photo-guidance">Keyboard: select a plant, then use “Place in centre”. Focus a placed plant and use arrow keys to move it. Delete removes it; Ctrl/⌘ + Z undoes a change.</p>
+          <p class="photo-guidance">Reset clears the plants and keeps your photo. Replacing or removing the photo starts a fresh layout. Refreshing this page clears your photo and edits.</p></details>
+        </div>
+
+        </section>
       </div>
-    </section>
+      <aside class="plant-library" aria-labelledby="plant-library-title">
+        <div class="library-topline"><h2 id="plant-library-title">The plant library</h2><span id="plant-result-count" aria-live="polite">Loading plants</span></div>
+        <label for="plant-search" class="plant-search-label">Find a common or botanical name</label>
+        <div class="plant-search-row"><input id="plant-search" type="search" placeholder="Try hydrangea or Echinacea" autocomplete="off" spellcheck="false" aria-controls="plant-results"><button type="button" id="recommend-toggle" class="photo-button recommend-toggle" aria-expanded="false" aria-controls="recommend-panel">✦ AI plant finder</button></div>
+        <div id="recommend-panel" hidden></div>
+        <p id="plant-library-status" class="library-tip" role="status" aria-live="polite">One library, both gardens. Choose a plant to begin.</p>
+        <div id="plant-results" class="plant-results" role="group" aria-label="Plant search results"></div>
+        <p id="plant-empty" class="plant-empty" hidden>No plants found. Try a common or botanical name.</p>
+        <div class="placement-actions"><button type="button" id="place-center" class="photo-button primary" disabled>Place in centre</button><button type="button" id="cancel-placement" class="photo-button" disabled>Finish placing</button></div>
+        <p class="library-note">Original plant illustrations. A visual mockup, not a to-scale plan.</p>
+      </aside>
+    </div>
   </main>
   <footer class="entry-footer"><p>GARDENS / SYSTEMS / POSSIBILITIES</p><span aria-hidden="true">+</span><p>IMAGINED BY JESSIE. PLANTED BY YOU.</p></footer>
   <div class="entry-transition" aria-hidden="true"><span>Back to the portfolio.</span></div>

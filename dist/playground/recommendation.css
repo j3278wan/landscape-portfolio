@@ -1,0 +1,45 @@
+/* Styles are scoped to the recommendation controls; editor layout stays separate. */
+.recommend-toggle { white-space:normal; font-size:11px; }
+.recommend-panel { margin:14px 0; padding:14px; border:1px solid #60735d; border-radius:6px; background:#10291f; color:var(--ink,#f5f6ef); min-width:0; font:12px/1.55 var(--sans,Arial,sans-serif); }
+.recommend-panel * { box-sizing:border-box; }
+.recommend-panel [hidden] { display:none!important; }
+.recommend-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.recommend-heading h3 { font:normal 20px/1.2 var(--serif,Georgia,serif); margin:0; }
+.recommend-panel button { font:inherit; border:1px solid #667c63; border-radius:4px; background:#1d3d2c; color:#f2f5e9; cursor:pointer; min-height:36px; padding:7px 10px; }
+.recommend-panel button:hover { background:#304e37; }
+.recommend-panel button:focus-visible,.recommend-panel textarea:focus-visible,.recommend-panel a:focus-visible { outline:2px solid #d8e9c2; outline-offset:3px; }
+.recommend-panel button:disabled { opacity:.55; cursor:wait; }
+.recommend-heading button { font-size:10px; }
+.recommend-badge { font-size:10px; color:#e3edb6; margin:12px 0 6px; }
+.recommend-help { font-size:11px; color:#bdcbbb; margin:0 0 12px; }
+.recommend-examples { display:flex; flex-wrap:wrap; gap:6px; }
+.recommend-examples button { font-size:10px; padding:5px 7px; }
+.recommend-messages { max-height:225px; overflow:auto; overscroll-behavior:contain; margin:14px 0; scrollbar-width:thin; }
+.recommend-message { margin:8px 0; padding:10px; background:#173626; border-radius:4px; overflow-wrap:anywhere; }
+.recommend-message.is-user { background:#294632; }
+.recommend-message strong { display:block; font-size:10px; margin-bottom:4px; color:#d5e2ca; }
+.recommend-message span { display:block; white-space:pre-wrap; }
+.recommend-constraints dl { margin:12px 0; padding:10px 0; border-block:1px solid #38533f; font-size:10px; }
+.recommend-constraints dl>div { display:grid; grid-template-columns:42px minmax(0,1fr); gap:8px; margin:3px 0; }
+.recommend-constraints dt { color:#bdcbbb; }
+.recommend-constraints dd { margin:0; overflow-wrap:anywhere; }
+.recommend-card { display:grid; grid-template-columns:48px minmax(0,1fr); gap:8px; padding:12px 0; border-bottom:1px solid #38533f; }
+.recommend-card>img { display:block; width:48px; height:64px; object-fit:contain; }
+.recommend-card h4 { font:500 13px/1.35 var(--sans,Arial,sans-serif); margin:0; }
+.recommend-botanical { font-style:italic; color:#bdcbbb; font-size:10px; margin:4px 0 8px; overflow-wrap:anywhere; }
+.recommend-card ul { padding:0; margin:0; list-style:none; font-size:10px; line-height:1.6; }
+.recommend-source { display:inline-block; margin-top:6px; font-size:10px; text-decoration:underline; text-underline-offset:3px; }
+.recommend-card .recommend-add { grid-column:1/-1; background:#d5e2ca; color:#163020; }
+.recommend-card .recommend-add:hover { background:#edf2e1; }
+.recommend-choices { margin:12px 0; }
+.recommend-choices p { color:#bdcbbb; font-size:11px; margin:0 0 8px; }
+.recommend-choices button { margin:0 4px 6px 0; font-size:10px; }
+.recommend-error { background:#482b25; border:1px solid #9f7061; color:#fff0e9; padding:10px; margin:12px 0; overflow-wrap:anywhere; }
+.recommend-panel form { margin-top:14px; }
+.recommend-panel label { display:block; font-size:11px; margin-bottom:7px; }
+.recommend-panel textarea { width:100%; min-height:88px; resize:vertical; border:1px solid #667c63; border-radius:4px; padding:10px; background:#0b2018; color:#f5f6ef; font:12px/1.5 var(--sans,Arial,sans-serif); }
+.recommend-panel textarea::placeholder { color:#a5b49e; }
+.recommend-form-actions { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.recommend-form-actions button:last-child { background:#d5e2ca; color:#163020; }
+.recommend-status { margin:10px 0 0; font-size:11px; line-height:1.6; color:#d5e2ca; overflow-wrap:anywhere; }
+@media(max-width:760px) { .recommend-panel { padding:14px; } .recommend-panel button { min-height:44px; } .recommend-panel textarea { font-size:16px; } }

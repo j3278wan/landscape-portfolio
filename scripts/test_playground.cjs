@@ -80,12 +80,16 @@ async function sampleRegression(browser, mobile) {
   await page.goto(origin + '/playground.html');
   await chooseMode(page, 'sample');
   const canvas = page.locator('#garden-canvas');
+  assert.equal(await page.evaluate(() => window.SampleGarden.getState().armedId), null, 'sample starts with no armed plant');
+  const count = () => page.locator('#your-plants > g').count();
+  await canvas.click(); assert.equal(await count(), 0, 'unarmed garden never plants automatically');
+  await page.locator('.plant-result[data-plant-id="annabelle-hydrangea"]').click();
+  assert.equal(await count(), 0, 'library selection only arms the plant');
   await canvas.scrollIntoViewIfNeeded();
   const points = await canvas.evaluate(el => {
     const m = el.getScreenCTM();
     return [300, 450, 640].map(x => ({ x: m.a * x + m.c * 350 + m.e, y: m.b * x + m.d * 350 + m.f }));
   });
-  const count = () => page.locator('#your-plants > g').count();
   if (mobile) await page.touchscreen.tap(points[1].x, points[1].y);
   else await page.mouse.click(points[1].x, points[1].y);
   assert.equal(await count(), 1);
@@ -100,13 +104,19 @@ async function sampleRegression(browser, mobile) {
   await page.locator('#undo-garden').click(); assert.equal(await count(), 0);
   await page.locator('#season-toggle').click(); assert.equal(await page.locator('body').getAttribute('data-season'), 'autumn');
   await page.locator('#light-toggle').click(); assert.equal(await page.locator('body').getAttribute('data-light'), 'dusk');
+  await page.locator('#place-center').click();
+  const sampleState = await page.evaluate(() => window.SampleGarden.getState());
+  await chooseMode(page, 'photo'); await chooseMode(page, 'sample');
+  assert.deepEqual(await page.evaluate(() => window.SampleGarden.getState()), sampleState, 'sample state survives mode switching');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: path.join(output, `sample-${mobile ? 390 : 1440}.png`), fullPage: true });
   await noOverflow(page); assert.deepEqual(errors, []);
   results.push({ group: 'sample', device: mobile ? 'touch emulation 390' : 'desktop 1440', actions: mobile ? 'tap plant, undo, reset, surprise, season, daylight' : 'plant, drag trail, undo, reset, surprise, season, daylight', status: 'passed' });
   await context.close();
 }
-async function photoRegression(browser, width) {
+async function photoRegression(browser, width, height = width < 721 ? 844 : 900) {
   const mobile = width < 721;
-  const context = await browser.newContext({ viewport: { width, height: mobile ? 844 : 900 }, isMobile: mobile, hasTouch: mobile, reducedMotion: 'reduce' });
+  const context = await browser.newContext({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile, reducedMotion: 'reduce' });
   const page = currentPage = await context.newPage();
   const errors = [], forbiddenRequests = [], observedRequests = [];
   let watchPhoto = false;
@@ -148,6 +158,14 @@ async function photoRegression(browser, width) {
   assert.equal(await page.locator('.plant-result[data-plant-id]').count(), allResults);
   await page.locator('.plant-result[data-plant-id="annabelle-hydrangea"]').click();
   await tapStage(page, mobile); assert.equal(await countPlants(page), 1, 'tap places exactly one plant');
+  const photoState = await state(page), photoURL = await page.locator('#backyard-photo').getAttribute('src');
+  await chooseMode(page, 'sample');
+  await page.locator('.plant-result[data-plant-id="limelight-hydrangea"]').click(); await page.locator('#place-center').click();
+  assert.equal(await page.evaluate(() => window.SampleGarden.getState().count), 1);
+  await chooseMode(page, 'photo');
+  assert.equal(await page.locator('#backyard-photo').getAttribute('src'), photoURL);
+  assert.deepEqual(await state(page), photoState, 'photo composition survives independent sample edits');
+  assert.equal(await page.evaluate(() => window.PlaygroundEditor.getState().armedId), 'annabelle-hydrangea');
   if (!mobile) {
     const stage = page.locator('#photo-stage'); await stage.scrollIntoViewIfNeeded();
     const box = await stage.boundingBox();
@@ -183,7 +201,7 @@ async function photoRegression(browser, width) {
   await input.setInputFiles([]);
   assert.equal(await page.locator('#backyard-photo').getAttribute('src'), photoBeforeInvalid); assert.deepEqual(await state(page), beforeRemove);
   const resizedWidth = mobile ? (width === 320 ? 390 : 320) : 900;
-  await page.setViewportSize({ width: resizedWidth, height: mobile ? 844 : 900 });
+  await page.setViewportSize({ width: resizedWidth, height });
   assert.deepEqual(await state(page), beforeRemove, 'normalized positions survive viewport resize');
   const geometry = await page.locator('#photo-stage').evaluate(stage => {
     const photo = document.querySelector('#backyard-photo'), r = stage.getBoundingClientRect(), p = photo.getBoundingClientRect();
@@ -194,10 +212,14 @@ async function photoRegression(browser, width) {
   assert.ok(Math.abs(geometry.photo[0] / geometry.photo[1] - 1.6) < .005, 'photo keeps native ratio');
   for (let i = 0; i < beforeRemove.length; i++) for (const key of ['x', 'y', 'width']) assert.ok(Math.abs(geometry.plants[i][key] - beforeRemove[i][key]) < .015, `visual normalized ${key}`);
   await noOverflow(page);
-  await page.setViewportSize({ width, height: mobile ? 844 : 900 });
+  await page.setViewportSize({ width, height });
   // Capture from the page top so Chromium does not include a fixed skip link
   // outside its viewport while taking a tall element-only screenshot.
   await page.evaluate(() => window.scrollTo(0, 0));
+  if (!mobile) for (const selector of ['#photo-stage', '#plant-size', '#plant-search']) {
+    const box = await page.locator(selector).boundingBox();
+    assert.ok(box.y >= 0 && box.y + box.height <= height, `${selector} visible without page scrolling at ${width}×${height}`);
+  }
   const skipLink = await page.locator('.entry-skip').boundingBox();
   assert.ok(skipLink.y + skipLink.height < 0, 'unfocused skip link remains outside viewport');
   await page.screenshot({ path: path.join(output, `photo-${width}.png`), fullPage: true });
@@ -212,15 +234,31 @@ async function photoRegression(browser, width) {
   await input.setInputFiles(path.join(fixtures, 'synthetic-backyard.webp'));
   await waitFor(page, () => document.querySelectorAll('.photo-plant').length === 0, 'replacement clears previous composition');
   await noOverflow(page); assert.deepEqual(forbiddenRequests, [], 'photo upload must never trigger network transmission'); assert.deepEqual(errors, []);
-  results.push({ group: 'photo', viewport: width, uploadFormats: ['JPEG', 'PNG', 'WebP'], operations: 'search, tap, move, resize, undo, remove, reset/undo, cancel/invalid preservation, viewport resize, remove/replace photo, keyboard centre placement', libraryDragDrop: mobile ? 'desktop only' : 'passed', localAssetRequests: observedRequests.length, forbiddenRequests, status: 'passed' });
+  results.push({ group: 'photo', viewport: `${width}×${height}`, uploadFormats: ['JPEG', 'PNG', 'WebP'], operations: 'search, tap, move, resize, undo, remove, reset/undo, cancel/invalid preservation, viewport resize, remove/replace photo, keyboard centre placement, independent mode preservation', libraryDragDrop: mobile ? 'desktop only' : 'passed', localAssetRequests: observedRequests.length, forbiddenRequests, status: 'passed' });
   await context.close();
 }
 async function portfolioRegression(browser) {
   const page = currentPage = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const errors = []; page.on('pageerror', error => errors.push(error.message));
   await page.goto(origin + '/index.html');
+  for (const [width, height] of [[1440, 900], [1366, 768], [390, 844], [320, 568]]) {
+    await page.setViewportSize({ width, height });
+    assert.equal(await page.locator('.playground-link').isVisible(), true);
+    assert.match(await page.locator('.playground-link').innerText(), /Design your own garden/);
+    await noOverflow(page);
+    const cta = await page.locator('.playground-link').boundingBox(), footer = await page.locator('.home-footer').boundingBox();
+    assert.ok(cta.y + cta.height <= footer.y, 'home CTA stays clear of footer');
+    if (width > 720) assert.ok(cta.y >= 0 && cta.y + cta.height <= height, 'desktop CTA visible on entry');
+    if (width === 390) await page.screenshot({ path: path.join(output, 'home-390.png'), fullPage: true });
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.locator('a[href$="playground.html"]').click(); await page.waitForURL('**/playground.html');
-  await page.locator('.skip-garden').click(); await page.waitForURL('**/index.html');
+  assert.equal(await page.getByRole('link', { name: 'Back to portfolio', exact: true }).count(), 1, 'one visible portfolio return');
+  assert.equal(await page.locator('[data-portfolio-return]').count(), 1);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.locator('[data-portfolio-return]').click();
+  assert.equal(await page.locator('body').evaluate(body => body.classList.contains('is-entering')), true, 'return uses the existing transition');
+  await page.waitForURL('**/index.html');
   for (const filename of ['projects/pool-garden.html', 'projects/terraced-garden.html', 'about.html', 'contact.html']) {
     const response = await page.goto(origin + '/' + filename); assert.equal(response.status(), 200);
     assert.ok(await page.locator('h1').isVisible());
@@ -235,13 +273,166 @@ async function portfolioRegression(browser) {
   results.push({ group: 'portfolio', navigation: 'Home → Playground → Home; both projects; About; Contact', localLinkCheck: 'passed', status: 'passed' });
   await page.close();
 }
+async function portraitRegression(browser, width, height) {
+  const page = currentPage = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
+  await page.goto(origin + '/playground.html'); await chooseMode(page, 'photo');
+  await page.locator('#photo-input').setInputFiles(path.join(fixtures, 'synthetic-backyard-portrait.png'));
+  await waitFor(page, () => document.querySelector('#backyard-photo').naturalWidth === 750, 'portrait photo decodes');
+  await page.locator('.plant-result[data-plant-id="annabelle-hydrangea"]').click(); await tapStage(page, false);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const dimensions = {};
+  for (const selector of ['#photo-stage', '#backyard-photo', '#plant-size', '#plant-search']) {
+    const box = await page.locator(selector).boundingBox(); dimensions[selector] = box;
+    assert.ok(box.y >= 0 && box.y + box.height <= height, `portrait ${selector} fits viewport at ${width}×${height}`);
+  }
+  assert.ok(Math.abs(dimensions['#backyard-photo'].width / dimensions['#backyard-photo'].height - .75) < .005, 'portrait remains uncropped');
+  assert.ok(Math.abs(dimensions['#photo-stage'].width - dimensions['#backyard-photo'].width) < .1, 'stage fits actual photo, not a letterbox');
+  const before = await state(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.deepEqual(await state(page), before, 'portrait normalized position survives mobile resize');
+  await noOverflow(page);
+  await page.setViewportSize({ width, height }); await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: path.join(output, `portrait-${width}.png`), fullPage: true });
+  results.push({ group: 'portrait', viewport: `${width}×${height}`, renderedPhoto: dimensions['#backyard-photo'], status: 'passed' });
+  await page.close();
+}
+const preferences = page => page.locator('#recommend-constraints dl > div').evaluateAll(rows => Object.fromEntries(rows.map(row => [row.querySelector('dt').textContent, row.querySelector('dd').textContent])));
+async function askFinder(page, message) {
+  const previous = await page.locator('#recommend-messages .is-assistant').count();
+  await page.locator('#recommend-input').fill(message); await page.locator('#recommend-send').click();
+  await page.waitForFunction(previous => document.querySelectorAll('#recommend-messages .is-assistant').length > previous || !document.querySelector('#recommend-error').hidden, previous);
+  await waitFor(page, () => document.querySelector('#recommend-panel').getAttribute('aria-busy') === 'false', 'finder finishes');
+}
+async function recommendationRegression(browser, width) {
+  const mobile = width < 721;
+  const context = await browser.newContext({ viewport: { width, height: mobile ? 844 : 900 }, isMobile: mobile, hasTouch: mobile, reducedMotion: 'reduce' });
+  const page = currentPage = await context.newPage(), errors = [], unexpectedRequests = [];
+  let monitor = false;
+  page.on('pageerror', error => errors.push(error.message));
+  await context.route('**/*', route => {
+    const req = route.request(), url = new URL(req.url());
+    if (monitor && !['blob:', 'data:'].includes(url.protocol) && !(url.origin === origin && req.method() === 'GET' && url.pathname.startsWith('/assets/plants/'))) {
+      unexpectedRequests.push({ path: url.pathname, method: req.method() }); return route.abort();
+    }
+    return route.continue();
+  });
+  await page.goto(origin + '/playground.html'); await page.waitForLoadState('networkidle'); monitor = true;
+  await chooseMode(page, 'photo'); await page.locator('#photo-input').setInputFiles(path.join(fixtures, 'synthetic-backyard.jpg'));
+  await waitFor(page, () => document.querySelector('#backyard-photo').naturalWidth === 1600, 'demo photo decodes');
+  await chooseMode(page, 'sample'); await page.locator('#recommend-toggle').click();
+  assert.match(await page.locator('#recommend-mode').innerText(), /Demo.*not live AI/);
+  await askFinder(page, 'I am in Toronto. Recommend 3 low-maintenance plants for full sun.');
+  assert.deepEqual(await preferences(page), { Light: 'full sun', Care: 'low', Count: '3', Region: 'Toronto · not checked' });
+  assert.equal(await page.locator('.recommend-card').count(), 3);
+  const ids = await page.locator('.recommend-card').evaluateAll(cards => cards.map(card => card.dataset.recommendPlantId));
+  assert.equal(await page.evaluate(ids => ids.every(id => { const plant = window.PlaygroundPlants.find(item => item.id === id); return plant && plant.care.light.includes('full-sun') && plant.care.maintenance === 'low'; }), ids), true, 'recommendations use only matching catalog entries');
+  const firstId = ids[0];
+  await page.locator(`[data-recommend-add="${firstId}"]`).click();
+  assert.equal(await page.evaluate(() => window.SampleGarden.getState().count), 0, 'sample Add arms without insertion');
+  assert.equal(await page.evaluate(() => window.SampleGarden.getState().armedId), firstId);
+  await page.locator('#place-center').click(); assert.equal(await page.evaluate(() => window.SampleGarden.getState().count), 1);
+  await page.locator('#undo-garden').click(); assert.equal(await page.evaluate(() => window.SampleGarden.getState().count), 0);
+  await chooseMode(page, 'photo');
+  await page.locator(`[data-recommend-add="${firstId}"]`).click();
+  assert.equal(await countPlants(page), 0, 'photo Add arms without insertion');
+  assert.equal(await page.evaluate(() => window.PlaygroundEditor.getState().armedId), firstId);
+  await tapStage(page, mobile); assert.equal(await countPlants(page), 1);
+  await page.locator('#undo-photo').click(); assert.equal(await countPlants(page), 0);
+  await page.locator('#place-center').click(); const sceneBefore = await state(page);
+  await page.locator('#recommend-reset').click(); assert.deepEqual(await state(page), sceneBefore, 'chat reset keeps canvas');
+  await askFinder(page, 'Recommend 3 low-maintenance plants in Toronto.');
+  const question = await page.locator('#recommend-messages .is-assistant span').last().innerText();
+  assert.equal((question.match(/\?/g) || []).length, 1, 'one clarification question for missing light');
+  assert.ok(question.includes(await page.evaluate(() => window.PlaygroundRecommendationCore.LIGHT_QUESTION)));
+  assert.equal(await page.locator('.recommend-card').count(), 0, 'no recommendations before required light');
+  await askFinder(page, 'Shade.');
+  assert.deepEqual(await preferences(page), { Light: 'shade', Care: 'low', Count: '3', Region: 'Toronto · not checked' });
+  assert.ok(await page.locator('.recommend-card').count() > 0);
+  await askFinder(page, 'I want 2 high-maintenance plants for shade.');
+  assert.equal(await page.locator('.recommend-card').count(), 0);
+  assert.match(await page.locator('#recommend-messages .is-assistant span').last().innerText(), /No catalog plants match/);
+  const noMatch = await preferences(page);
+  await page.getByRole('button', { name: 'Keep my filters', exact: true }).click();
+  assert.deepEqual(await preferences(page), noMatch, 'no silent relaxation');
+  await page.getByRole('button', { name: 'Clear care preference', exact: true }).click();
+  await waitFor(page, () => document.querySelectorAll('.recommend-card').length > 0, 'explicit care relaxation produces matches');
+  assert.deepEqual(await preferences(page), { Light: 'shade', Care: 'not specified', Count: '2', Region: 'Toronto · not checked' });
+  await page.locator('#recommend-close').click(); assert.equal(await page.locator('#recommend-panel').isVisible(), false);
+  await page.locator('#recommend-toggle').click(); assert.equal((await preferences(page)).Light, 'shade', 'closing finder preserves preferences');
+  await noOverflow(page); assert.deepEqual(errors, []); assert.deepEqual(unexpectedRequests, [], 'demo never transmits photo or text');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: path.join(output, `finder-${width}.png`), fullPage: true });
+  results.push({ group: 'finder-demo', viewport: width, cases: 'complete constraints, one missing-light question, preserved preferences, no match, explicit relaxation, Add only arms each canvas, place/undo, chat reset preserves scene', unexpectedRequests, status: 'passed' });
+  await context.close();
+}
+async function adapterRegression(browser) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const page = currentPage = await context.newPage(), payloads = [];
+  const endpoint = origin + '/api/recommendations/extract';
+  await context.route('**/recommendation-config.js', route => route.fulfill({ contentType: 'text/javascript', body: `window.PlaygroundRecommendationConfig={mode:'server',endpoint:${JSON.stringify(endpoint)}};` }));
+  await context.route('**/api/recommendations/extract', async route => {
+    const request = route.request(); assert.equal(request.method(), 'POST');
+    const payload = request.postDataJSON(); payloads.push(payload);
+    assert.deepEqual(Object.keys(payload).sort(), ['history', 'message']);
+    assert.equal(typeof payload.message, 'string');
+    for (const entry of payload.history) { assert.deepEqual(Object.keys(entry).sort(), ['content', 'role']); assert.equal(typeof entry.content, 'string'); }
+    assert.ok(!JSON.stringify(payload).includes('blob:') && !JSON.stringify(payload).includes('base64'), 'adapter contains no image encoding');
+    return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ constraints: { light: 'full-sun', maintenance: 'low', count: 3, location: 'Toronto' } }) });
+  });
+  await page.goto(origin + '/playground.html'); await chooseMode(page, 'photo');
+  await page.locator('#photo-input').setInputFiles(path.join(fixtures, 'synthetic-backyard.jpg'));
+  await waitFor(page, () => document.querySelector('#backyard-photo').naturalWidth === 1600, 'adapter privacy fixture loads');
+  await page.locator('#recommend-toggle').click(); assert.match(await page.locator('#recommend-mode').innerText(), /AI text parsing/);
+  await askFinder(page, 'I am in Toronto. Recommend 3 low-maintenance plants for full sun.');
+  await askFinder(page, 'Keep those conditions.');
+  assert.equal(payloads.length, 2); assert.equal(payloads[1].history.length, 2);
+  assert.equal(await countPlants(page), 0, 'adapter cannot insert plants');
+  await context.unroute('**/api/recommendations/extract');
+  // Simulate the persisted lifecycle events while the mocked parser is pending.
+  // This verifies UI recovery, not whether a real browser chooses to use bfcache.
+  let releasePending, pendingSeen, pendingDone;
+  const seen = new Promise(resolve => { pendingSeen = resolve; });
+  const held = new Promise(resolve => { releasePending = resolve; });
+  const done = new Promise(resolve => { pendingDone = resolve; });
+  await context.route('**/api/recommendations/extract', async route => {
+    pendingSeen(); await held;
+    await route.fulfill({ contentType: 'application/json', body: JSON.stringify({ constraints: { light: 'shade' } }) }).catch(() => {});
+    pendingDone();
+  });
+  const beforeLifecycle = await preferences(page), photoBeforeLifecycle = await page.locator('#backyard-photo').getAttribute('src');
+  await page.locator('#recommend-input').fill('Shade.'); await page.locator('#recommend-send').click(); await seen;
+  assert.equal(await page.locator('#recommend-panel').getAttribute('aria-busy'), 'true');
+  await page.evaluate(() => { window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })); window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
+  assert.equal(await page.locator('#recommend-panel').getAttribute('aria-busy'), 'false');
+  assert.equal(await page.locator('#recommend-input').evaluate(input => input.readOnly), false);
+  assert.equal(await page.locator('#recommend-send').isDisabled(), false);
+  assert.equal(await page.locator('#backyard-photo').getAttribute('src'), photoBeforeLifecycle);
+  releasePending(); await done;
+  assert.deepEqual(await preferences(page), beforeLifecycle, 'aborted old request cannot change preferences');
+  await context.unroute('**/api/recommendations/extract');
+  await context.route('**/api/recommendations/extract', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ constraints: { light: 'shade' } }) }));
+  await askFinder(page, 'Shade.'); assert.equal((await preferences(page)).Light, 'shade', 'finder accepts new request after persisted lifecycle');
+  await context.unroute('**/api/recommendations/extract');
+  await context.route('**/api/recommendations/extract', route => route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
+  const before = await preferences(page); await askFinder(page, 'Shade.');
+  assert.match(await page.locator('#recommend-error').innerText(), /not configured/); assert.deepEqual(await preferences(page), before, 'unconfigured backend preserves previous preferences');
+  await context.unroute('**/recommendation-config.js');
+  await context.route('**/recommendation-config.js', route => route.fulfill({ contentType: 'text/javascript', body: "window.PlaygroundRecommendationConfig={mode:'server',endpoint:''};" }));
+  await page.reload(); await page.locator('#recommend-toggle').click(); await askFinder(page, 'Full sun.');
+  assert.match(await page.locator('#recommend-error').innerText(), /not configured/);
+  results.push({ group: 'finder-adapter', transport: 'intercepted local test endpoint; no live provider', payloadKeys: ['message', 'history'], checked: 'text-only body after photo upload, no automatic insertion, missing configuration preserves preferences, simulated persisted lifecycle releases pending UI and accepts next request', status: 'passed' });
+  await context.close();
+}
 (async () => {
   await new Promise((resolve, reject) => server.listen(port, '127.0.0.1', resolve).on('error', reject));
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
   try {
     await sampleRegression(browser, false); await sampleRegression(browser, true);
     if (!process.argv.includes('--sample-only')) {
-      for (const width of [1440, 390, 320]) await photoRegression(browser, width);
+      for (const [width, height] of [[1440, 900], [1366, 768], [390, 844], [320, 568]]) await photoRegression(browser, width, height);
+      await portraitRegression(browser, 1440, 900); await portraitRegression(browser, 1366, 768);
+      for (const width of [1440, 390, 320]) await recommendationRegression(browser, width);
+      await adapterRegression(browser);
       await portfolioRegression(browser);
     }
     fs.writeFileSync(path.join(output, 'results.json'), JSON.stringify(results, null, 2));

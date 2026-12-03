@@ -48,3 +48,12 @@ The following publicly indexed text was consulted for regional use, plant names 
 - [RHS — Thuja occidentalis 'Smaragd'](https://www.rhs.org.uk/plants/75683/thuja-occidentalis-smaragd/details): cultivar naming and the Emerald synonym.
 
 The SVGs are kept local so the photo editor can work without third-party image servers and export without cross-origin image dependencies.
+
+## Care metadata
+
+The shared catalog now also carries source-backed light and maintenance tags.
+Those tags are separate from the illustration design. See
+[`docs/plant-catalog.md`](../../../docs/plant-catalog.md) for the schema, complete
+source table, conservative normalization and review limits. Each entry also
+contains its own `careSources` URLs and evidence notes. No reference photographs
+were downloaded or copied when adding those tags.

@@ -33,7 +33,7 @@ h1 em { font-family:Georgia,'Times New Roman',serif; font-weight:400; letter-spa
 .project-title { display:block; font-size:16px; }
 .project-description { display:block; margin-top:9px; color:var(--muted); font-size:11px; line-height:1.6; }
 .project-entry svg { align-self:flex-start; margin-top:2px; flex-shrink:0; }
-.playground-link { display:inline-flex; align-items:center; justify-content:space-between; gap:28px; min-height:54px; margin-top:20px; padding:16px 22px; border:1px solid var(--accent); border-radius:12px; background:var(--accent); color:var(--background); font-size:15px; font-weight:500; }
+.playground-link { display:flex; width:100%; align-items:center; justify-content:space-between; gap:28px; min-height:88px; margin-top:20px; padding:18px 22px; border:1px solid var(--accent); border-radius:12px; background:var(--accent); color:var(--background); font-size:15px; font-weight:500; }
 .playground-link:hover { background:var(--ink); border-color:var(--ink); color:var(--background); }
 .playground-link:focus-visible { outline-color:var(--ink); }
 .playground-link svg { flex-shrink:0; }
@@ -103,3 +103,9 @@ h1 em { font-family:Georgia,'Times New Roman',serif; font-weight:400; letter-spa
 .brand-art { overflow:clip; }
 .brand-art img { transform-origin:50% 50%; will-change:transform; }
 @media(prefers-reduced-motion:reduce) { .brand-art img { transform:none!important; will-change:auto; } }
+
+/* The Playground is a visible invitation, with a short explanation. */
+.playground-link-copy { display:grid; gap:6px; }
+.playground-link-copy strong { font-size:23px; font-weight:500; letter-spacing:-.03em; }
+.playground-link-copy > span { font-size:12px; font-weight:400; opacity:.85; }
+.playground-link > svg { width:25px; height:25px; }

@@ -30,3 +30,5 @@ draw.text((48, 936), 'SYNTHETIC TEST GARDEN — NOT A REAL SITE', fill='#183c2b'
 image.save(folder/'synthetic-backyard.png')
 image.save(folder/'synthetic-backyard.jpg', quality=88)
 image.save(folder/'synthetic-backyard.webp', quality=88)
+# A portrait crop of this same synthetic scene exercises uncropped image layout.
+image.crop((0, 0, 750, 1000)).save(folder/'synthetic-backyard-portrait.png')
