@@ -10,7 +10,10 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="profile.css">
   <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="about-lanyard.css">
   <script src="script.js" defer></script>
+  <script src="vendor/lanyard.js" defer></script>
+  <script src="about-lanyard.js" defer></script>
 </head>
 <body class="profile-page about-page">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -25,8 +28,18 @@
     <section class="profile-intro" aria-labelledby="about-title">
       <div class="profile-heading">
         <h1 id="about-title">About</h1>
-        <figure class="about-portrait">
-          <img src="assets/about/jessie-graduation.png" width="970" height="1270" alt="Jessie Wang in her graduation cap and gown, holding a bouquet of flowers.">
+        <figure class="about-portrait about-lanyard">
+          <div class="lanyard-stage" id="portrait-lanyard">
+            <img class="portrait-fallback" id="portrait-front" src="assets/about/jessie-graduation.png" width="970" height="1270" alt="Jessie Wang in her graduation cap and gown, holding a bouquet of flowers.">
+            <img id="portrait-back" src="assets/about/lanyard-back.svg" width="1024" height="1440" alt="" hidden>
+          </div>
+          <figcaption class="portrait-caption" hidden>
+            <span id="portrait-hint">Drag to swing. Tap to turn.</span>
+            <span class="portrait-actions">
+              <button id="portrait-flip" type="button" aria-controls="portrait-lanyard">Flip card <span aria-hidden="true">↻</span></button>
+              <button id="portrait-reset" type="button" aria-controls="portrait-lanyard">Reset</button>
+            </span>
+          </figcaption>
         </figure>
       </div>
       <div class="profile-biography">

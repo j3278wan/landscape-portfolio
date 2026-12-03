@@ -32,6 +32,9 @@ assets, including the portrait and guide video. Home, About and Playground links
 stay in this local preview; **Back to portfolio** returns to its homepage.
 Project and Contact links open the existing published portfolio. The zip also
 includes a generated example-yard photo and attribution. Building it does not deploy.
+On About, drag the graduation card, tap to flip it, or use Reset. The ordinary
+portrait remains available if 3D cannot start. The package includes the React Bits
+and Three.js license notices; the card runtime is bundled locally.
 
 ## What changed
 
@@ -87,6 +90,8 @@ for deliberate local opt-in; GitHub Pages cannot run that Node adapter.
 | Files | Purpose |
 | --- | --- |
 | `dist/index.html`, `dist/home.css`, `dist/home.js` | Homepage copy, layout, Playground entrance and white JESSIE WANG particles |
+| `dist/about.html`, `dist/about-lanyard.css`, `dist/about-lanyard.js` | Biography, graduation-card presentation, controls and flat-photo fallback |
+| `dist/vendor/lanyard.js`, `dist/vendor/THREE-LICENSE.txt` | Bundled 3D runtime and its Three.js license |
 | `dist/playground.html` | Editor structure, mode buttons, library and video dialog |
 | `dist/playground/photo-editor.js`, `photo-editor.css` | Shared editor, independent sessions, local photos, placement and reversible example preset |
 | `dist/playground/example-design.js` | Reviewed preset positions and sizes shared by the editor and recording helper |
@@ -110,6 +115,13 @@ and **4 preview-builder tests**. The extracted review package passed at
 1440/1000/390 px over local HTTP, including the exact 18-plant/two-bed preset,
 single-step Undo, photo isolation and 50-second guide. Real phones, Safari, a live
 AI provider and `file://` were not verified. See [verification details](docs/playground.md#verification-and-publishing-boundary).
+
+The About card was checked in desktop Chromium and emulated touch viewports
+at 1440/900/390/320 px, including dragging, flipping, reset, reduced motion and
+the no-WebGL fallback. The extracted package also passed drag/flip/reset and
+Home → About → Playground navigation over local HTTP with SwiftShader WebGL2,
+no external requests, and the exact original portrait bytes. These checks do not
+verify Safari, a physical phone, or opening the package with `file://`.
 
 Run checks from the repository root:
 

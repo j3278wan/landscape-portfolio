@@ -52,11 +52,12 @@ def main():
             bundle.write(output / name, name)
         bundle.write(preview.DIST / 'assets/playground/example-backyard.png', 'sample-backyard.png')
         bundle.write(preview.DIST / 'assets/REACT-BITS-LICENSE.txt', 'REACT-BITS-LICENSE.txt')
+        bundle.write(preview.DIST / 'vendor/THREE-LICENSE.txt', 'THREE-LICENSE.txt')
         bundle.writestr('START-HERE.txt', '''Unpublished Home + About + Planting Playground preview
 
 1. Unzip this folder and open index.html. This is the NEW homepage preview.
 2. Move over the white JESSIE WANG particles for a stronger local enlargement effect. The name stays alongside the main content when the window narrows.
-3. Open About to review the current introduction and portrait.
+3. Open About. Drag the graduation photo card, tap it to flip, or use the reset button to return it to its starting position. If 3D is unavailable, the ordinary portrait remains visible.
 4. Practice in Example backyard, or select Use my backyard photo.
 5. sample-backyard.png is an AI-generated example based on a supplied reference, not a client project photograph.
 6. Watch 50s guide opens the real interface recording, with playback controls.
@@ -68,6 +69,7 @@ Playground links stay in this preview. Back to portfolio returns to its homepage
 Project and Contact links open the existing live portfolio.
 The live website does not include these unpublished changes yet.
 Photos you select in Playground stay in your browser. Refreshing clears the session.
+React Bits and Three.js license notices are included in this folder.
 ''')
     print(f'Created {output.relative_to(preview.ROOT)}/: {", ".join(documents)}')
     print(f'Created {archive.relative_to(preview.ROOT)} ({archive.stat().st_size:,} bytes)')
